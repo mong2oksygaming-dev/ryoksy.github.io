@@ -1,3 +1,3 @@
 User-agent: *
 Disallow: /admin.html
-Sitemap: https://ryoksy.github.io/sitemap.xml
+Sitemap: https://mong2oksygaming-dev.github.io/ryoksy.github.io/sitemap.xml
