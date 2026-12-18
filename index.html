@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<script>
+const PF='open-api',//Supabase 중계 함수 (API 키는 서버 Secrets)
+CB='https://www.career.go.kr/cnet/openapi/getOpenApi',//커리어넷 학교·학과정보
+CJ='https://www.career.go.kr/cnet/front/openapi/',//커리어넷 직업백과·직업정보
+CT='https://www.career.go.kr/inspct/openapi/test/',//커리어넷 진로심리검사
+LB='https://data4library.kr/api/',//도서관 정보나루
+AU='data/admissions.json',//입결 데이터 경로
+PP=30,//학과·대학 목록 수
+BP=10,//도서 목록 수
+BA='14',//도서 대상 연령 (0 영유아, 6 유아, 8 초등, 14 청소년, 20~60 성인)
+BD=90,//인기대출 조회 기간(일)
+BS='loan',//키워드 도서 정렬
+RG=1,//입결 조회 범위 (±등급)
+RU=.5,//상향 판정 폭 (70% 컷 + 등급)
+UL=4,//비교 대학 최대 수
+TN=8,//추천 탐구 주제 수
+SG={인문계열:'100391',사회계열:'100392',교육계열:'100393',공학계열:'100394',자연계열:'100395',의약계열:'100396',예체능계열:'100397'},//학과 계열 코드
+TS=[{q:21,t:'100207',n:'직업적성검사 (고등학생)'},{q:31,t:'100207',n:'직업흥미검사(K) (고등학생)'},{q:25,t:'100207',n:'직업가치관검사 (고등학생)'},{q:27,t:'100207',n:'진로개발역량검사 (고등학생)'},{q:38,t:'100207',n:'진로실행력검사 (고등학생)'},{q:20,t:'100206',n:'직업적성검사 (중학생)'}],//심리검사 목록 (q 검사번호, t 대상코드)
+RM={수학:['수학','통계','데이터'],정보:['컴퓨터','소프트웨어','인공지능'],물리:['물리','기계','전자'],화학:['화학','신소재','약학'],생명과학:['생명','의예','간호'],지구과학:['지구','환경','천문'],국어:['국어','문예창작','미디어'],영어:['영어','국제','통번역'],사회:['사회','행정','정치'],경제:['경제','경영','무역'],역사:['사학','문화','고고'],윤리:['철학','윤리','상담'],미술:['디자인','미술','건축'],음악:['음악','실용음악'],체육:['체육','스포츠']},//관심 과목 → 학과 검색어
+BM={'컴퓨터·SW':['0','00','인공지능'],'의약·보건':['5','51','의학'],'경영·경제':['3','32','경제'],'생명·화학':['4','47','생명과학'],'기계·전자':['5','55','공학'],'사회·행정':['3','35','행정'],'법·정치':['3','36','법'],'어문·인문':['7','','언어'],'교육':['3','37','교육'],'자연·수학':['4','41','수학'],'예체능':['6','','예술']},//진로 분야 → [KDC 대분류, KDC 중분류(비우면 대분류), 키워드]
+TP=['{s} 개념으로 {j}의 실제 업무 문제 분석하기','{s} 수업 내용을 {m} 연구 사례와 연결한 탐구 보고서','{b}을(를) 읽고 {m} 관점의 쟁점 정리와 후속 탐구 설계','{j}에게 필요한 {a} 기르기: {s} 기반 프로젝트','{s} 데이터 수집·시각화로 {m} 분야 사회 문제 해결안 제안','{j} 관련 최신 기사 3편 비교로 {s} 개념 적용 사례 조사'];//탐구 주제 틀 ({j} 직업 {m} 학과 {s} 과목 {a} 핵심능력 {b} 도서)
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>입시나침반 | 내신 등급 계산기 · 생기부 바이트 계산기 · 입시 해설</title>
+<meta name="description" content="내신 5등급제·9등급제 계산기, 나이스 생기부 바이트 계산기, 입시 제도 해설, 학생 대회·제도 정보를 한곳에서.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--k:#111;--k2:#2b2b2b;--tx:#1a1a1a;--sub:#6b6b6b;--mute:#9a9a9a;--line:#e5e5e2;--line2:#cfcfcb;--bg:#fafaf8;--paper:#fff;--soft:#f3f3f0;--bad:#8a2b2b;--ac:#111;--ac2:#000;--serif:'Noto Serif KR',serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.7;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+::selection{background:#111;color:#fff}
+
+/* ---------- 헤더 ---------- */
+header{position:sticky;top:0;z-index:40;background:rgba(250,250,248,.94);border-bottom:1px solid var(--line)}
+.hin{max-width:1240px;margin:0 auto;height:72px;padding:0 48px;display:flex;align-items:center;gap:56px}
+.logo{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--k);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.logo span{color:inherit}
+nav{display:flex;gap:34px;flex:1;height:100%}
+nav button{position:relative;border:0;background:none;padding:0;height:100%;font:inherit;font-size:14.5px;color:var(--sub);cursor:pointer;white-space:nowrap;transition:color .15s}
+nav button:hover{color:var(--k)}
+nav button.on{color:var(--k);font-weight:600}
+nav button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--k)}
+.navhead,.sidefoot,.burger,.dim{display:none}
+.hright{display:flex;align-items:center;gap:18px;flex-shrink:0}
+.search{width:220px;border:0;border-bottom:1px solid var(--line2);background:transparent;padding:6px 0;font:inherit;font-size:14px;color:var(--k);border-radius:0}
+.search:focus{outline:0;border-color:var(--k)}
+.search::placeholder{color:var(--mute)}
+#userState{font-size:12px;letter-spacing:.06em;color:var(--sub);border:1px solid var(--line2);padding:5px 12px;white-space:nowrap}
+
+/* ---------- 본문 ---------- */
+.shell{margin:0}
+.topbar{max-width:1240px;margin:0 auto;padding:28px 48px 0}
+.crumb{font-size:12px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.crumb b{color:var(--k);font-weight:600}
+main,main.wrap{max-width:1240px;margin:0 auto;padding:12px 48px 96px}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:none}.tab.on{display:block;animation:fd .3s ease}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+
+h1{font-family:var(--serif);font-weight:700;font-size:40px;line-height:1.3;letter-spacing:-.03em;color:var(--k);margin:0}
+h2{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--k);margin:0 0 16px}
+h3{font-size:15px;font-weight:700;color:var(--k);margin:22px 0 10px}
+.pagehead{padding:28px 0 36px;border-bottom:1px solid var(--k);margin-bottom:36px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.pagehead .lead{margin:0;color:var(--sub);font-size:15px;max-width:420px;text-align:right}
+.muted{color:var(--sub);font-size:13.5px}
+
+/* 카드 = 얇은 선의 면 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:36px 40px;margin-bottom:24px;box-shadow:none}
+.card .card{background:var(--soft)!important;border-color:var(--line)}
+
+/* ---------- 버튼·폼 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--k);color:#fff;border:1px solid var(--k);border-radius:0;padding:13px 26px;font:inherit;font-size:14px;font-weight:600;letter-spacing:.01em;cursor:pointer;transition:background .15s,color .15s;box-shadow:none}
+.btn:hover{background:#000;transform:none}
+.btn.ghost,.btn.line,.btn.g{background:transparent;color:var(--k);border:1px solid var(--k)}
+.btn.ghost:hover,.btn.line:hover{background:var(--k);color:#fff}
+.btn.w{background:var(--k);color:#fff}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn.red{background:transparent;color:var(--bad);border-color:var(--bad)}.btn.red:hover{background:var(--bad);color:#fff}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--sub);margin:18px 0 8px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;color:var(--k);background:var(--paper);border:1px solid var(--line2);border-radius:0;padding:12px 14px;transition:border-color .15s;appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--k);box-shadow:none}
+input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:15px!important;height:15px;padding:0;accent-color:#111;vertical-align:-2px;margin-right:6px}
+input[type=file]{padding:10px;background:var(--soft)}
+textarea{min-height:220px;resize:vertical;line-height:1.8}
+label input[type=checkbox]+*{color:var(--tx)}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:150px}
+
+/* ---------- 표 ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px;border:0}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;font-weight:600;letter-spacing:.06em;color:var(--sub);background:transparent;border-bottom:1px solid var(--k);text-transform:uppercase}
+tr:last-child td{border-bottom:1px solid var(--line)}
+td input{padding:9px 10px}
+
+/* ---------- 수치·배지·막대 ---------- */
+.big{font-family:var(--serif);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.15;color:var(--k)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:0;border:1px solid currentColor;background:transparent}
+.b-ok{background:var(--k);color:#fff;border-color:var(--k)}
+.b-info{color:var(--k)}
+.b-warn{color:var(--sub)}
+.b-bad{color:var(--bad)}
+.bar{height:3px;background:var(--line);border-radius:0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--k);border-radius:0;transition:width .25s}
+.notice{background:var(--soft);border:0;border-left:2px solid var(--k);border-radius:0;padding:16px 20px;font-size:14px;color:var(--tx)}
+.del{display:inline-block;font-size:13px;color:var(--bad);text-decoration:line-through;padding:1px 6px;margin:2px;border:1px solid #e3cfcf;background:transparent}
+
+/* ---------- 하위 탭 ---------- */
+.subnav{display:flex;gap:32px;border-bottom:1px solid var(--line);margin:0 0 32px;padding:0;background:none;border-radius:0}
+.subnav button{border:0;background:none;padding:0 0 14px;margin-bottom:-1px;font:inherit;font-size:14.5px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;white-space:nowrap}
+.subnav button:hover{color:var(--k)}
+.subnav button.on{color:var(--k);font-weight:600;border-bottom-color:var(--k);background:none;box-shadow:none}
+.sub{display:none}.sub.on{display:block}
+
+/* ---------- 업로드 단계 ---------- */
+.steps{display:flex;margin:4px 0 36px;border-top:1px solid var(--line)}
+.steps div{flex:1;position:relative;padding:14px 0 0;font-size:12.5px;color:var(--mute);text-align:left;background:none;border-radius:0;font-weight:500}
+.steps div:before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:transparent}
+.steps div:after{display:none}
+.steps div.done{color:var(--sub)}.steps div.done:before{background:var(--sub)}
+.steps div.on{color:var(--k);font-weight:700}.steps div.on:before{height:2px;top:-1px;background:var(--k)}
+
+/* ---------- 해설 ---------- */
+.art-list{list-style:none;margin:0;padding:0;display:block;border-top:1px solid var(--k)}
+.art-list li{display:flex;justify-content:space-between;align-items:center;padding:24px 4px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:19px;font-weight:500;color:var(--k);cursor:pointer;transition:padding .2s;background:none;border-radius:0}
+.art-list li:after{content:"";width:22px;height:1px;background:var(--k);transition:width .2s}
+.art-list li:hover{padding-left:12px;background:none;color:var(--k)}.art-list li:hover:after{width:40px}
+#gs>.card,#gp>.card{padding:0;border:0;background:none}
+article{max-width:720px;margin:0 auto}
+article h2{font-family:var(--serif);font-size:30px;line-height:1.4;margin-bottom:28px}
+article p{font-size:16.5px;line-height:1.95;margin:0 0 18px;color:#262626}
+
+/* ---------- 홈 ---------- */
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:80px;align-items:end;padding:64px 0 72px;border-bottom:1px solid var(--k);background:none;border-radius:0;color:var(--k);margin:0}
+.hero .kicker{font-size:12px;letter-spacing:.18em;color:var(--sub);margin-bottom:28px}
+.hero h1{font-size:58px;line-height:1.22;letter-spacing:-.04em;margin-bottom:30px}
+.hero p{font-size:16.5px;color:var(--sub);max-width:500px;margin:0 0 40px}
+.hero .cta{display:flex;gap:12px}
+.figure{border-left:1px solid var(--line);padding-left:48px}
+.figure .cap{font-size:12px;letter-spacing:.12em;color:var(--mute);margin-bottom:18px}
+.figure .num{font-family:var(--serif);font-size:96px;line-height:1;font-weight:700;letter-spacing:-.05em;color:var(--k)}
+.figure .num small{font-size:28px;margin-left:6px;letter-spacing:-.02em}
+.figure dl{margin:30px 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px 28px;font-size:14px}
+.figure dt{color:var(--mute)}.figure dd{margin:0;color:var(--k);font-weight:500}
+.scale{display:flex;margin-top:26px;border:1px solid var(--k)}
+.scale span{flex:1;text-align:center;font-size:12px;padding:7px 0;border-right:1px solid var(--k)}.scale span:last-child{border-right:0}
+.scale span.on{background:var(--k);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.facts div{padding:30px 28px 30px 0}
+.facts div+div{padding-left:28px;border-left:1px solid var(--line)}
+.facts b{display:block;font-size:15px;color:var(--k);margin-bottom:4px}
+.facts span{font-size:13.5px;color:var(--sub)}
+.sec{display:grid;grid-template-columns:260px 1fr;gap:60px;padding:72px 0;border-bottom:1px solid var(--line)}
+.sec .lab{font-size:12px;letter-spacing:.16em;color:var(--sub)}
+.sec .lab h2{font-family:var(--serif);font-size:28px;letter-spacing:-.03em;margin:14px 0 0;line-height:1.35}
+.svc{border-top:1px solid var(--k)}
+.svc a{display:grid;grid-template-columns:60px 1fr 1.4fr 40px;align-items:center;gap:20px;padding:28px 0;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;transition:background .2s}
+.svc a:hover{background:var(--soft)}
+.svc .no{font-family:var(--serif);font-size:15px;color:var(--mute);padding-left:6px}
+.svc h3{margin:0;font-size:20px;font-family:var(--serif);font-weight:500}
+.svc p{margin:0;color:var(--sub);font-size:14px}
+.svc .ar{justify-self:end;width:24px;height:1px;background:var(--k);margin-right:8px;transition:width .2s}
+.svc a:hover .ar{width:36px}
+.princ{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--k)}
+.princ div{padding:28px 28px 8px 0}.princ div+div{padding-left:28px;border-left:1px solid var(--line)}
+.princ b{display:block;font-size:16px;color:var(--k);margin-bottom:8px}.princ p{margin:0;color:var(--sub);font-size:14px}
+#statsHome{margin:0;border:0;padding:0;background:none}
+#statsHome h2{font-family:var(--serif);font-size:22px}
+.closing{background:var(--k);color:#fff;padding:72px 64px;margin-top:72px;display:flex;justify-content:space-between;align-items:center;gap:40px}
+.closing h2{color:#fff;font-family:var(--serif);font-size:30px;margin:0 0 8px;letter-spacing:-.03em}
+.closing p{margin:0;color:#a8a8a8}
+.closing .btn{background:#fff;color:var(--k);border-color:#fff}.closing .btn:hover{background:transparent;color:#fff}
+
+/* ---------- 대회 목록 ---------- */
+#c_list{border-top:1px solid var(--k);margin-bottom:40px}
+#c_list .card{border:0;border-bottom:1px solid var(--line);margin:0;padding:26px 4px;background:none;transition:background .15s}
+#c_list .card:hover{background:var(--paper)}
+#c_list h3{font-size:17px}
+#c_list .big{font-size:26px!important}
+
+/* ---------- 푸터 ---------- */
+.chk{display:flex;flex-wrap:wrap;gap:6px 18px}.chk label,.qz label{display:inline-flex;align-items:center;gap:6px;margin:4px 0;font-size:14px;font-weight:500;letter-spacing:0;color:var(--tx)}
+.qz input[type=radio]{appearance:auto;-webkit-appearance:radio;width:15px;height:15px;padding:0;margin:0;accent-color:var(--accent)}
+.qz .q{padding:16px 0;border-bottom:1px solid var(--line)}.qz .o{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.kl{cursor:pointer;color:var(--accent);text-decoration:underline}
+footer{background:var(--k);color:#8f8f8f;padding:64px 0 40px;font-size:13px;margin:0;border:0}
+footer .wrap{padding:0 48px}
+footer .fl{display:flex;justify-content:space-between;gap:40px;align-items:flex-start}
+footer .logo{color:#fff!important;font-size:24px;margin-bottom:10px;padding:0!important}
+footer a{color:#cfcfcf;margin-left:28px;cursor:pointer;text-decoration:none;font-weight:400}footer a:hover{color:#fff}
+footer p{margin:48px 0 0;padding-top:24px;border-top:1px solid #2a2a2a;color:#777}
+.hide{display:none}
+mark{background:#eaeaea}
+details summary{cursor:pointer;color:var(--sub);font-size:13px;margin-top:16px}
+
+/* ---------- 노트북 좁은 화면 ---------- */
+@media(max-width:1180px){.search{display:none}nav{gap:24px}.hin{gap:36px}.hero h1{font-size:48px}}
+
+/* ---------- 모바일: 좌측 서랍 메뉴 ---------- */
+@media(max-width:900px){
+ .hin{height:60px;padding:0 20px;gap:14px}
+ .burger{display:flex;flex-direction:column;justify-content:center;gap:6px;width:28px;height:40px;border:0;background:none;padding:0;cursor:pointer}
+ .burger span{display:block;height:1.5px;background:var(--k)}
+ .hright{margin-left:auto}
+ nav{position:fixed;top:0;left:0;bottom:0;height:100vh;height:100dvh;width:280px;flex-direction:column;gap:0;background:var(--paper);padding:22px 28px;transform:translateX(-100%);transition:transform .28s ease;z-index:60;overflow-y:auto;border-right:1px solid var(--line)}
+ nav.open{transform:none}
+ nav button{height:auto;padding:16px 0;text-align:left;font-size:16px;border-bottom:1px solid var(--line);width:100%}
+ nav button.on:after{display:none}
+ nav button.on{font-weight:700}
+ .navhead{display:flex;justify-content:space-between;align-items:center;padding:0 0 22px;border-bottom:1px solid var(--k)}
+ nav .navclose{width:auto!important;height:auto;padding:0!important;border:0!important;font-size:28px;line-height:1;color:var(--k)!important;background:none!important}
+ .sidefoot{display:block;margin-top:auto;padding-top:24px;font-size:13px;color:var(--sub)}
+ .sidefoot b{display:block;color:var(--k);font-size:12px;letter-spacing:.08em;margin-bottom:4px}
+ .sidefoot div{color:var(--sub)!important}
+ .dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}.dim.on{display:block}
+ .topbar{padding:20px 20px 0}
+ main,main.wrap{padding:8px 20px 64px}
+ h1{font-size:30px}
+ .pagehead{display:block;padding:16px 0 24px;margin-bottom:28px}.pagehead .lead{text-align:left;margin-top:10px}
+ .hero{grid-template-columns:1fr;gap:44px;padding:36px 0 48px}
+ .hero h1{font-size:36px}
+ .figure{border-left:0;border-top:1px solid var(--line);padding:32px 0 0}
+ .figure .num{font-size:72px}
+ .facts{grid-template-columns:1fr 1fr}.facts div{padding:22px 16px 22px 0!important;border-left:0!important}
+ .facts div:nth-child(even){padding-left:16px!important;border-left:1px solid var(--line)!important}
+ .facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .sec{grid-template-columns:1fr;gap:28px;padding:48px 0}
+ .svc a{grid-template-columns:40px 1fr 30px}.svc p{display:none}
+ .princ{grid-template-columns:1fr}.princ div{padding:22px 0!important;border-left:0!important;border-bottom:1px solid var(--line)}
+ .closing{flex-direction:column;align-items:flex-start;padding:44px 28px}
+ .card{padding:24px 20px}
+ .subnav{gap:22px;overflow-x:auto}
+ .steps div{font-size:11px}
+ footer .wrap{padding:0 20px}footer .fl{flex-direction:column}footer a{margin:0 18px 0 0}
+ table{font-size:13px}th,td{padding:10px 8px}
+ #d_out .card{overflow-x:auto}
+}
+
+/* ===== 포인트 색 (운영자 화면과 통일): 무채색 + 차분한 남청색 한 가지 ===== */
+:root{--accent:#34557a;--accent-soft:#eef2f7;--ok:#2f6b4f;--ok-soft:#edf4f0;--warn:#8f6420;--warn-soft:#f7f1e5;--bad:#9b3b3b;--bad-soft:#f8eeee}
+::selection{background:var(--accent);color:#fff}
+.hero .kicker,.sec .lab,.svc .no{color:var(--accent)}
+.figure .scale span.on{background:var(--accent);color:#fff}
+.bar i{background:var(--accent)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.notice{background:var(--accent-soft);border-left-color:var(--accent)}
+.badge{border:0;border-radius:3px;padding:3px 9px}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-info{background:var(--accent-soft);color:var(--accent)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.steps div.on{color:var(--accent)}.steps div.on:before{background:var(--accent)}
+.art-list li:hover{color:var(--accent)}.art-list li:hover:after{background:var(--accent)}
+.svc a:hover h3{color:var(--accent)}
+.notice a,article a{color:var(--accent)}
+
+/* ===== 성적 저장 · 마이페이지 ===== */
+.savebox{margin-top:22px;padding:22px 24px;background:var(--soft);border-left:2px solid var(--accent)}
+.savebox h3{margin:0 0 4px}.savebox .row{margin-top:4px}
+.savebox .done{color:var(--ok);font-weight:600;font-size:14px}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--k);border-bottom:1px solid var(--line);margin-bottom:28px}
+.mstats div{padding:22px 24px 22px 0}.mstats div+div{padding-left:24px;border-left:1px solid var(--line)}
+.mstats .l{font-size:12px;color:var(--sub);letter-spacing:.04em}
+.mstats .v{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--k);letter-spacing:-.03em;line-height:1.3}
+.mstats .v small{font-family:Pretendard,sans-serif;font-size:13px;font-weight:500;color:var(--sub);margin-left:4px}
+.up{color:var(--ok)!important}.down{color:var(--bad)!important}
+.chartwrap{background:var(--paper);border:1px solid var(--line);padding:28px 28px 18px}
+.chartbar{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+.chartbar>div{min-width:150px}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--sub);margin-left:auto;align-self:center}
+.legend i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{font-family:Pretendard,sans-serif;font-size:11px;fill:#8a8a8a}
+.kv{display:grid;grid-template-columns:180px 1fr;border-top:1px solid var(--k)}
+.kv>div{padding:16px 4px;border-bottom:1px solid var(--line)}
+.kv>div:nth-child(odd){color:var(--sub);font-size:13.5px}
+.kv>div:nth-child(even){color:var(--k)}
+.mysec{margin-bottom:44px}.mysec>h2{font-family:var(--serif);font-size:20px;margin-bottom:14px}
+.gate{max-width:440px;margin:20px auto 60px;padding:36px;background:var(--paper);border:1px solid var(--line)}
+.gate h2{font-family:var(--serif);font-size:22px}
+@media(max-width:900px){.mstats{grid-template-columns:1fr 1fr}.mstats div{padding:18px 12px 18px 0!important;border-left:0!important}.mstats div:nth-child(even){padding-left:12px!important;border-left:1px solid var(--line)!important}.mstats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .kv{grid-template-columns:1fr}.kv>div:nth-child(odd){padding-bottom:0;border-bottom:0}.chartwrap{padding:18px 12px}.legend{margin-left:0}}
+</style>
+
+<script>window.ADM_FALLBACK=[{"univ": "(예시) A대학", "unit": "생명계열", "major": "생명·화학", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 1.36, "cut70": 1.69, "comp": 15.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "생명계열", "major": "생명·화학", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 1.65, "cut70": 1.8, "comp": 19.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "기계계열", "major": "기계·전자", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 1.28, "cut70": 1.5, "comp": 21.9, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "기계계열", "major": "기계·전자", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 1.93, "cut70": 2.33, "comp": 12.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "어문계열", "major": "어문·인문", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 1.55, "cut70": 1.74, "comp": 15.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "어문계열", "major": "어문·인문", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 2.21, "cut70": 2.51, "comp": 17.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "의약계열", "major": "의약·보건", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 1.07, "cut70": 1.24, "comp": 17.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) A대학", "unit": "의약계열", "major": "의약·보건", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 1.51, "cut70": 1.75, "comp": 4.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "기계계열", "major": "기계·전자", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.0, "cut70": 2.43, "comp": 11.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "기계계열", "major": "기계·전자", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 2.56, "cut70": 2.84, "comp": 20.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "생명계열", "major": "생명·화학", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.12, "cut70": 2.29, "comp": 6.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "생명계열", "major": "생명·화학", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 2.15, "cut70": 2.59, "comp": 11.9, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "교육계열", "major": "교육", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 1.94, "cut70": 2.18, "comp": 13.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "교육계열", "major": "교육", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 2.27, "cut70": 2.53, "comp": 14.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "어문계열", "major": "어문·인문", "group": "서울 주요 10개 대학", "adm": "학생부교과", "year": 2026, "cut50": 1.91, "cut70": 2.33, "comp": 16.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) B대학", "unit": "어문계열", "major": "어문·인문", "group": "서울 주요 10개 대학", "adm": "학생부종합", "year": 2026, "cut50": 2.65, "cut70": 3.06, "comp": 21.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "경영계열", "major": "경영·경제", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.93, "cut70": 3.25, "comp": 16.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "경영계열", "major": "경영·경제", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 2.95, "cut70": 3.35, "comp": 14.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "사회계열", "major": "사회·행정", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.5, "cut70": 2.67, "comp": 19.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "사회계열", "major": "사회·행정", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.49, "cut70": 3.67, "comp": 18.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "교육계열", "major": "교육", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.59, "cut70": 2.78, "comp": 9.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "교육계열", "major": "교육", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.34, "cut70": 3.75, "comp": 4.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "기계계열", "major": "기계·전자", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.73, "cut70": 2.89, "comp": 16.9, "source": "예시 데이터", "sample": true}, {"univ": "(예시) C대학", "unit": "기계계열", "major": "기계·전자", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.03, "cut70": 3.45, "comp": 21.7, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "생명계열", "major": "생명·화학", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.75, "cut70": 3.08, "comp": 4.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "생명계열", "major": "생명·화학", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.34, "cut70": 3.61, "comp": 15.0, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.81, "cut70": 2.97, "comp": 19.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.42, "cut70": 3.86, "comp": 20.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "경영계열", "major": "경영·경제", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 2.96, "cut70": 3.25, "comp": 13.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "경영계열", "major": "경영·경제", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.65, "cut70": 3.98, "comp": 14.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "어문계열", "major": "어문·인문", "group": "수도권 대학", "adm": "학생부교과", "year": 2026, "cut50": 3.13, "cut70": 3.57, "comp": 13.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) D대학", "unit": "어문계열", "major": "어문·인문", "group": "수도권 대학", "adm": "학생부종합", "year": 2026, "cut50": 3.5, "cut70": 3.87, "comp": 8.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "기계계열", "major": "기계·전자", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 2.81, "cut70": 3.06, "comp": 18.2, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "기계계열", "major": "기계·전자", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.79, "cut70": 4.04, "comp": 10.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "생명계열", "major": "생명·화학", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 3.01, "cut70": 3.2, "comp": 15.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "생명계열", "major": "생명·화학", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.33, "cut70": 3.59, "comp": 20.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "경영계열", "major": "경영·경제", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 3.03, "cut70": 3.26, "comp": 12.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "경영계열", "major": "경영·경제", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.51, "cut70": 3.95, "comp": 4.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "교육계열", "major": "교육", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 2.86, "cut70": 3.2, "comp": 9.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) E대학", "unit": "교육계열", "major": "교육", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.52, "cut70": 3.72, "comp": 7.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "사회계열", "major": "사회·행정", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 3.21, "cut70": 3.47, "comp": 17.9, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "사회계열", "major": "사회·행정", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.52, "cut70": 3.84, "comp": 17.2, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "어문계열", "major": "어문·인문", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 3.22, "cut70": 3.43, "comp": 18.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "어문계열", "major": "어문·인문", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.67, "cut70": 3.87, "comp": 11.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "기계계열", "major": "기계·전자", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 3.49, "cut70": 3.67, "comp": 9.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "기계계열", "major": "기계·전자", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.73, "cut70": 4.13, "comp": 11.9, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "경영계열", "major": "경영·경제", "group": "지방 거점 국립대", "adm": "학생부교과", "year": 2026, "cut50": 3.6, "cut70": 3.8, "comp": 10.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) F대학", "unit": "경영계열", "major": "경영·경제", "group": "지방 거점 국립대", "adm": "학생부종합", "year": 2026, "cut50": 3.96, "cut70": 4.37, "comp": 12.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "생명계열", "major": "생명·화학", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 3.87, "cut70": 4.08, "comp": 18.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "생명계열", "major": "생명·화학", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.59, "cut70": 4.79, "comp": 9.0, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "어문계열", "major": "어문·인문", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 4.07, "cut70": 4.41, "comp": 18.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "어문계열", "major": "어문·인문", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.24, "cut70": 4.43, "comp": 9.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 4.06, "cut70": 4.29, "comp": 10.2, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.29, "cut70": 4.57, "comp": 11.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "사회계열", "major": "사회·행정", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 4.14, "cut70": 4.34, "comp": 4.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) G대학", "unit": "사회계열", "major": "사회·행정", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.66, "cut70": 5.07, "comp": 21.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "어문계열", "major": "어문·인문", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 3.92, "cut70": 4.21, "comp": 17.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "어문계열", "major": "어문·인문", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.92, "cut70": 5.36, "comp": 13.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "기계계열", "major": "기계·전자", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 4.52, "cut70": 4.93, "comp": 19.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "기계계열", "major": "기계·전자", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 5.08, "cut70": 5.27, "comp": 8.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "사회계열", "major": "사회·행정", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 3.92, "cut70": 4.32, "comp": 13.2, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "사회계열", "major": "사회·행정", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.54, "cut70": 4.95, "comp": 11.7, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "의약계열", "major": "의약·보건", "group": "지방 사립대", "adm": "학생부교과", "year": 2026, "cut50": 3.43, "cut70": 3.73, "comp": 6.2, "source": "예시 데이터", "sample": true}, {"univ": "(예시) H대학", "unit": "의약계열", "major": "의약·보건", "group": "지방 사립대", "adm": "학생부종합", "year": 2026, "cut50": 4.25, "cut70": 4.47, "comp": 4.4, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "어문계열", "major": "어문·인문", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 1.84, "cut70": 2.06, "comp": 19.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "어문계열", "major": "어문·인문", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.43, "cut70": 2.82, "comp": 10.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 1.74, "cut70": 2.05, "comp": 18.7, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.22, "cut70": 2.61, "comp": 20.6, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "기계계열", "major": "기계·전자", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 2.16, "cut70": 2.56, "comp": 4.1, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "기계계열", "major": "기계·전자", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.54, "cut70": 2.95, "comp": 4.9, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "교육계열", "major": "교육", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 1.79, "cut70": 2.02, "comp": 13.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) I대학", "unit": "교육계열", "major": "교육", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.4, "cut70": 2.69, "comp": 18.0, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 2.03, "cut70": 2.2, "comp": 12.7, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "컴퓨터계열", "major": "컴퓨터·SW", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.52, "cut70": 2.89, "comp": 13.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "어문계열", "major": "어문·인문", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 2.34, "cut70": 2.54, "comp": 5.3, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "어문계열", "major": "어문·인문", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.77, "cut70": 3.04, "comp": 9.5, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "교육계열", "major": "교육", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 2.19, "cut70": 2.63, "comp": 11.7, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "교육계열", "major": "교육", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.59, "cut70": 2.74, "comp": 17.0, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "의약계열", "major": "의약·보건", "group": "교육대학", "adm": "학생부교과", "year": 2026, "cut50": 2.06, "cut70": 2.38, "comp": 4.8, "source": "예시 데이터", "sample": true}, {"univ": "(예시) J대학", "unit": "의약계열", "major": "의약·보건", "group": "교육대학", "adm": "학생부종합", "year": 2026, "cut50": 2.32, "cut70": 2.67, "comp": 13.7, "source": "예시 데이터", "sample": true}];</script>
+</head>
+<body>
+<header>
+ <div class="hin">
+  <button class="burger" id="burger" aria-label="메뉴 열기" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  <div class="logo" onclick="go('home')">입시나침반</div>
+  <nav id="nav">
+   <div class="navhead"><div class="logo">입시나침반</div><button class="navclose" onclick="toggleNav(false)" aria-label="메뉴 닫기">&times;</button></div>
+   <button data-t="home" class="on">홈</button>
+   <button data-t="calc">성적 계산기</button>
+   <button data-t="guide">입시 해설</button>
+   <button data-t="saeng">생기부 도우미</button>
+   <button data-t="diag">합격 진단</button>
+   <button data-t="career">진로·진학</button>
+   <button data-t="contest">대회·제도</button>
+   <button data-t="my">마이페이지</button>
+   <div class="sidefoot"><b>내 상태</b><span class="ustate">비회원</span><div style="margin-top:6px;color:#94a3b8">합격생이라면 자료를 기부해 후배를 도와주세요.</div></div>
+  </nav>
+  <div class="hright"><input class="search" placeholder="계산기, 해설 글 검색"><span id="userState" style="cursor:pointer" onclick="go('my')" title="마이페이지">비회원</span></div>
+ </div>
+</header>
+<div class="dim" id="dim" onclick="toggleNav(false)"></div>
+<div class="shell">
+<div class="topbar"><div class="crumb">입시나침반 / <b id="crumb">홈</b></div></div>
+<main class="wrap">
+<section class="tab on" id="home">
+ <div class="hero">
+  <div>
+   <div class="kicker">FOR THE 2028 ADMISSIONS</div>
+   <h1>입시의 방향을<br>숫자와 근거로<br>정리합니다.</h1>
+   <p>내신 등급 계산, 생기부 바이트 확인, 합격생 데이터로 본 탐구 경향, 대회와 지원 제도까지. 고등학생을 위한 입시 도구를 모두 무료로 제공합니다.</p>
+   <div class="cta"><button class="btn" onclick="go('calc')">내신 등급 계산</button><button class="btn ghost" onclick="go('diag')">합격 가능성 진단</button></div>
+  </div>
+  <div class="figure">
+   <div class="cap">EXAMPLE · 수학 · 수강자 230명 · 석차 12등</div>
+   <div class="num">1<small>등급</small></div>
+   <div class="scale"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+   <dl><dt>상위 비율</dt><dd>5.22%</dd><dt>등급제</dt><dd>5등급제 (2025 고1부터)</dd><dt>1등급 구간</dt><dd>상위 10% 이내</dd></dl>
+  </div>
+ </div>
+ <div class="facts">
+  <div><b>5등급제 · 9등급제</b><span>두 기준을 모두 계산합니다</span></div>
+  <div><b>나이스 바이트 기준</b><span>항목별 남은 바이트를 실시간으로</span></div>
+  <div><b>인증 합격생 데이터</b><span>원문은 비공개, 경향만 제공합니다</span></div>
+  <div><b>마감일 순 정렬</b><span>대회와 제도를 마감 임박순으로</span></div>
+ </div>
+ <div class="sec">
+  <div class="lab">SERVICES<h2>필요한 것만,<br>정확하게.</h2></div>
+  <div class="svc">
+   <a onclick="go('calc')"><span class="no">01</span><h3>성적 계산기</h3><p>석차로 등급 환산, 단위수 반영 평균 등급, 대학 학점 변환</p><span class="ar"></span></a>
+   <a onclick="go('guide')"><span class="no">02</span><h3>입시 해설</h3><p>고교학점제, 5등급제, 전형 종류를 학생과 학부모 눈높이로</p><span class="ar"></span></a>
+   <a onclick="go('saeng')"><span class="no">03</span><h3>생기부 도우미</h3><p>바이트 계산, 합격생 데이터 기반 탐구 방향 추천</p><span class="ar"></span></a>
+   <a onclick="go('diag')"><span class="no">04</span><h3>합격 진단</h3><p>전년도 공개 입시 결과 대비 내 위치 확인</p><span class="ar"></span></a>
+   <a onclick="go('contest')"><span class="no">05</span><h3>대회·제도</h3><p>학생 대상 대회와 지원 제도, 생기부 기재 가능 여부까지</p><span class="ar"></span></a>
+   <a onclick="go('career')"><span class="no">06</span><h3>진로·진학</h3><p>학과 추천·대학 비교, 등급별 입결, 진로 도서, 적성 검사, 탐구 주제</p><span class="ar"></span></a>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="lab">PRINCIPLES<h2>데이터는<br>조용히 다룹니다.</h2></div>
+  <div>
+   <div class="princ">
+    <div><b>1인 1건</b><p>만 14세 이상 합격생 본인만, 본인인증 후 한 번만 올릴 수 있습니다.</p></div>
+    <div><b>원문 비공개</b><p>원문은 본인만 볼 수 있고, 개인정보는 저장 전에 자동으로 지웁니다.</p></div>
+    <div><b>인증과 검증</b><p>합격 인증 자료에 더 큰 가중치를 두고, 위조가 확정되면 제외합니다.</p></div>
+   </div>
+   <div id="statsHome" style="margin-top:40px"></div>
+  </div>
+ </div>
+ <div class="closing"><div><h2>시험이 끝났다면, 등급부터.</h2><p>석차와 수강자 수만 입력하면 바로 계산됩니다.</p></div><button class="btn" onclick="go('calc')">계산하러 가기</button></div>
+</section>
+
+<!-- ========== 성적 계산기 ========== -->
+<section class="tab" id="calc">
+ <div class="pagehead"><h1>성적 계산기</h1><p class="lead">석차·단위수만 넣으면 등급과 평균을 바로 계산합니다.</p></div>
+ <div class="subnav" data-g="calc">
+  <button data-s="c1" class="on">석차 → 등급</button><button data-s="c2">평균 등급</button><button data-s="c3">대학 학점</button>
+ </div>
+
+ <div class="sub on" id="c1"><div class="card">
+  <h2>석차로 내신 등급 구하기</h2>
+  <div class="row">
+   <div><label>등급제</label><select id="r_sys"><option value="5">5등급제 (2025 고1부터)</option><option value="9">9등급제 (기존)</option></select></div>
+   <div><label>내 석차</label><input id="r_rank" type="number" min="1" placeholder="예: 12"></div>
+   <div><label>동석차 인원 (없으면 1)</label><input id="r_tie" type="number" min="1" value="1"></div>
+   <div><label>수강자 수</label><input id="r_total" type="number" min="1" placeholder="예: 230"></div>
+  </div>
+  <p><button class="btn" onclick="rankCalc()">계산하기</button></p>
+  <div id="r_out"></div><div id="r_save"></div>
+  <table id="r_table" style="margin-top:10px"></table>
+  <p class="muted">동석차가 있으면 (석차 + (동석차 인원 − 1) ÷ 2)를 중간 석차로 보고 계산합니다. 학교 산출 방식에 따라 실제 등급과 다를 수 있습니다.</p>
+ </div></div>
+
+ <div class="sub" id="c2"><div class="card">
+  <h2>과목별 단위수 반영 평균 등급</h2>
+  <table><thead><tr><th>과목</th><th>단위수(학점)</th><th>등급</th><th></th></tr></thead><tbody id="g_rows"></tbody></table>
+  <p><button class="btn ghost sm" onclick="addG()">+ 과목 추가</button> <button class="btn sm" onclick="avgCalc()">평균 계산</button></p>
+  <div id="g_out"></div><div id="g_save"></div>
+  <p class="muted">평균 등급 = Σ(등급 × 단위수) ÷ Σ단위수. 대학마다 반영 과목과 학년별 비율이 다르니 참고용으로 사용하세요.</p>
+ </div></div>
+
+ <div class="sub" id="c3"><div class="card">
+  <h2>대학 학점(GPA) 계산 · 만점 변환</h2>
+  <div class="row">
+   <div><label>현재 평점</label><input id="p_v" type="number" step="0.01" placeholder="예: 3.85"></div>
+   <div><label>현재 만점</label><select id="p_from"><option>4.5</option><option>4.3</option><option>4.0</option></select></div>
+   <div><label>변환할 만점</label><select id="p_to"><option>4.3</option><option>4.5</option><option>4.0</option><option value="100">100점</option></select></div>
+  </div>
+  <p><button class="btn" onclick="gpaCalc()">변환</button></p><div id="p_out"></div>
+  <p class="muted">단순 비례 변환입니다. 기업·대학원은 학교가 발급한 공식 환산표를 우선하는 경우가 많습니다.</p>
+ </div></div>
+</section>
+
+<!-- ========== 입시 해설 ========== -->
+<section class="tab" id="guide">
+ <div class="pagehead"><h1>입시 해설</h1><p class="lead">바뀐 입시 제도를 학생과 학부모 눈높이에 맞춰 정리했습니다.</p></div>
+ <div class="subnav" data-g="guide"><button data-s="gs" class="on">학생용</button><button data-s="gp">학부모용</button></div>
+ <div class="sub on" id="gs"><div class="card"><ul class="art-list" id="list_s"></ul></div></div>
+ <div class="sub" id="gp"><div class="card"><ul class="art-list" id="list_p"></ul></div></div>
+ <div class="card hide" id="artView"></div>
+</section>
+
+<!-- ========== 생기부 도우미 ========== -->
+<section class="tab" id="saeng">
+ <div class="pagehead"><h1>생기부 도우미</h1><p class="lead">바이트 확인부터 합격생 데이터 기반 탐구 방향 추천까지.</p></div>
+ <div class="subnav" data-g="saeng">
+  <button data-s="s1" class="on">바이트 계산기</button><button data-s="s2">AI 탐구 주제 추천</button><button data-s="s3">합격생 자료 기부</button><button data-s="s4">내 자료함</button>
+ </div>
+
+ <div class="sub on" id="s1"><div class="card">
+  <h2>나이스(NEIS) 바이트 계산기</h2>
+  <div class="row">
+   <div><label>항목 제한</label><select id="b_lim">
+    <option value="1500">500자 (1,500바이트)</option><option value="2100">700자 (2,100바이트)</option><option value="3000">1,000자 (3,000바이트)</option><option value="c">직접 입력</option></select></div>
+   <div id="b_cwrap" class="hide"><label>제한 바이트</label><input id="b_custom" type="number" value="1500"></div>
+  </div>
+  <label>내용</label><textarea id="b_txt" placeholder="여기에 문장을 붙여 넣으세요."></textarea>
+  <div style="margin-top:10px" class="bar"><i id="b_bar" style="width:0"></i></div>
+  <div class="row" style="margin-top:10px">
+   <div><div class="muted">바이트</div><div class="big" id="b_b">0</div></div>
+   <div><div class="muted">남은 바이트</div><div class="big" id="b_r">1500</div></div>
+   <div><div class="muted">글자수 (공백 포함 / 제외)</div><div class="big" id="b_c" style="font-size:24px">0 / 0</div></div>
+  </div>
+  <p class="muted">계산 기준: 한글 3바이트, 영문·숫자·공백·기호 1바이트, 줄바꿈 2바이트. 항목별 제한은 해마다 학교생활기록부 기재요령에서 바뀔 수 있으니 최신 기재요령을 확인하세요.</p>
+ </div></div>
+
+ <div class="sub" id="s2"><div class="card">
+  <h2>합격생 데이터 기반 탐구 주제 추천</h2>
+  <div class="notice">원문은 누구에게도 보여 주지 않습니다. AI는 합격생 자료에서 <b>뽑아낸 주제·과목·키워드</b>만 쓰고, 같은 조건의 자료가 <b>5건 이상</b>일 때만 추천합니다. 문장을 대신 써 주지 않습니다.</div>
+  <div class="row" style="margin-top:8px">
+   <div><label>희망 계열</label><select id="a_major"></select></div>
+   <div><label>관심 과목</label><select id="a_subj"><option value="">전체</option></select></div>
+  </div>
+  <p><button class="btn" onclick="recommend()">추천 받기</button></p>
+  <div id="a_out"></div>
+ </div></div>
+
+ <div class="sub" id="s3"><div class="card">
+  <h2>합격생 자료 기부하기</h2>
+  <div id="statsUp" style="margin-bottom:14px"></div><p class="muted">대학 합격생 1인당 1건만 올릴 수 있습니다. 올린 자료는 본인만 볼 수 있고, AI 추천 통계에만 쓰입니다.</p>
+  <div class="steps" id="u_steps"><div class="on">1 자격 확인</div><div>2 본인인증</div><div>3 자료 입력</div><div>4 개인정보 확인</div><div>5 합격 인증</div></div>
+  <div id="u_body"></div>
+ </div></div>
+
+ <div class="sub" id="s4"><div class="card">
+  <h2>내 자료함</h2>
+  <div id="my_out"></div>
+ </div></div>
+</section>
+
+<!-- ========== 합격 진단 ========== -->
+<section class="tab" id="diag">
+ <div class="pagehead"><h1>합격 가능성 진단</h1><p class="lead">공개된 전년도 입시 결과와 인증 합격생 데이터로 내 위치를 확인합니다.</p></div>
+ <div class="notice" style="margin-bottom:18px">확률(%)이 아니라 <b>작년 합격자 성적 대비 위치</b>를 보여 줍니다. 근거 자료: 대학어디가·각 대학 입학처 공개 입시 결과, 이 사이트의 인증 합격생 자료. <span id="d_src"></span></div>
+ <div class="card">
+  <div class="row">
+   <div><label>내 내신 평균 등급</label><input id="d_grade" type="number" step="0.01" min="1" max="9" placeholder="예: 2.40"></div>
+   <div><label>등급제</label><select id="d_sys"><option value="9">9등급제 (현 고3·N수)</option><option value="5">5등급제 (2025 고1부터)</option></select></div>
+   <div><label>전형</label><select id="d_adm"><option>학생부교과</option><option>학생부종합</option></select></div>
+   <div><label>계열</label><select id="d_major"><option value="">전체</option></select></div>
+   <div><label>대학 그룹</label><select id="d_group"><option value="">전체</option></select></div>
+  </div>
+  <p><button class="btn" onclick="diagnose()">진단하기</button> <button class="btn ghost" onclick="fromCalc()">성적 계산기 결과 가져오기</button></p>
+ </div>
+ <div id="d_out"></div>
+</section>
+
+<!-- ========== 진로·진학 ========== -->
+<section class="tab" id="career">
+ <div class="pagehead"><h1>진로·진학</h1><p class="lead">학과 추천, 대학 비교, 등급별 입결, 도서, 적성 검사, 탐구 주제까지.</p></div>
+ <div class="subnav" data-g="career"><button data-s="k1" class="on">학과 추천</button><button data-s="k2">대학 비교</button><button data-s="k3">등급별 입결</button><button data-s="k4">도서 추천</button><button data-s="k5">적성 검사</button><button data-s="k6">탐구 주제</button></div>
+
+ <div class="sub on" id="k1"><div class="card">
+  <h2>관심사로 학과 추천</h2>
+  <div class="row">
+   <div><label>계열</label><select id="k_sg"><option value="">전체</option></select></div>
+   <div><label>검색어 (선택)</label><input id="k_kw" placeholder="예: 데이터"></div>
+  </div>
+  <label>관심 과목 (복수 선택)</label><div class="chk" id="k_rm"></div>
+  <p><button class="btn" onclick="mRec()">추천 받기</button></p>
+  <div id="k_mo"></div>
+ </div><div class="card hide" id="k_md"></div></div>
+
+ <div class="sub" id="k2"><div class="card">
+  <h2>대학 비교</h2>
+  <div class="row"><div><label>대학명</label><input id="k_un" placeholder="예: 서울대학교"></div><div style="flex:0"><button class="btn" onclick="uSrch()">검색</button></div></div>
+  <div id="k_us" style="max-height:360px;overflow:auto;margin-top:12px"></div>
+  <h3>비교 목록</h3><div id="k_uc"></div>
+ </div></div>
+
+ <div class="sub" id="k3"><div class="card">
+  <h2>등급에 따른 대학 입결</h2>
+  <div class="row">
+   <div><label>내신 평균 등급</label><input id="k_g" type="number" step="0.01" min="1" max="9" placeholder="예: 2.3"></div>
+   <div><label>등급제</label><select id="k_gs"><option value="9">9등급제</option><option value="5">5등급제</option></select></div>
+   <div><label>전형</label><select id="k_ga"><option value="">전체</option><option>학생부교과</option><option>학생부종합</option></select></div>
+   <div><label>계열</label><select id="k_gm"><option value="">전체</option></select></div>
+   <div><label>대학 그룹</label><select id="k_gg"><option value="">전체</option></select></div>
+  </div>
+  <p><button class="btn" onclick="iRun()">입결 보기</button></p>
+  <div id="k_go"></div>
+ </div></div>
+
+ <div class="sub" id="k4"><div class="card">
+  <h2>진로에 따른 도서 추천</h2>
+  <div class="row">
+   <div><label>진로 분야</label><select id="k_bf"></select></div>
+   <div><label>방식</label><select id="k_bt"><option value="p">인기대출 순위</option><option value="k">키워드 검색</option></select></div>
+   <div><label>키워드 (키워드 검색 시)</label><input id="k_bk" placeholder="비우면 분야 기본 키워드"></div>
+  </div>
+  <p><button class="btn" onclick="bRun()">도서 추천</button></p>
+  <div id="k_bo"></div>
+ </div></div>
+
+ <div class="sub" id="k5"><div class="card">
+  <h2>진로 적성 검사</h2>
+  <div class="row">
+   <div><label>검사</label><select id="k_ts"></select></div>
+   <div><label>성별</label><select id="k_tg"><option value="100323">남자</option><option value="100324">여자</option></select></div>
+   <div><label>학년</label><select id="k_ty"><option>1</option><option>2</option><option>3</option></select></div>
+   <div><label>학교명 (선택)</label><input id="k_tc" maxlength="25"></div>
+  </div>
+  <p><button class="btn" onclick="tLd()">검사 시작</button></p>
+  <div id="k_tq"></div><div id="k_to"></div><div id="k_th"></div>
+ </div></div>
+
+ <div class="sub" id="k6"><div class="card">
+  <h2>진로 기반 탐구 주제 추천</h2>
+  <div class="row">
+   <div><label>희망 직업</label><input id="k_rj" placeholder="예: 데이터분석가"></div>
+   <div><label>희망 학과</label><input id="k_rd" placeholder="예: 통계학과"></div>
+   <div><label>관심 과목</label><select id="k_rs"><option value="">자동</option></select></div>
+  </div>
+  <p><button class="btn" onclick="rRun()">주제 추천</button></p>
+  <div id="k_ro"></div>
+ </div></div>
+</section>
+
+<!-- ========== 대회·제도 ========== -->
+<section class="tab" id="contest">
+ <div class="pagehead"><h1>대회·제도</h1><p class="lead">AI 수집과 사용자 제보를 운영자가 검토해 게시합니다.</p></div>
+ <div class="card">
+  <div class="row">
+   <div><label>구분</label><select id="f_type"><option value="">전체</option><option>대회</option><option>제도</option></select></div>
+   <div><label>분야</label><select id="f_field"><option value="">전체</option><option>과학</option><option>SW·AI</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
+   <div><label>대상</label><select id="f_tg"><option value="">전체</option><option>중학생</option><option>고등학생</option><option>대학생</option></select></div>
+   <div><label>정렬</label><select id="f_sort"><option value="d">마감 임박순</option><option value="n">최신 등록순</option></select></div>
+  </div>
+  <label><input type="checkbox" id="f_open" checked style="width:auto"> 마감된 항목 숨기기</label>
+ </div>
+ <div id="c_list"></div>
+ <div class="card">
+  <h2>대회·제도 제보하기</h2>
+  <p class="muted">제보는 AI 요약과 중복 확인을 거친 뒤 운영자가 승인하면 게시됩니다. 유료 캠프나 학원 홍보는 '유료·광고'로 표시됩니다.</p>
+  <div class="row">
+   <div><label>이름</label><input id="n_title" placeholder="대회·제도 이름"></div>
+   <div><label>원문 링크 (필수)</label><input id="n_url" placeholder="https://"></div>
+  </div>
+  <div class="row">
+   <div><label>구분</label><select id="n_type"><option>대회</option><option>제도</option></select></div>
+   <div><label>분야</label><select id="n_field"><option>과학</option><option>SW·AI</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
+   <div><label>대상</label><select id="n_tg"><option>고등학생</option><option>중학생</option><option>대학생</option></select></div>
+   <div><label>접수 마감일</label><input id="n_due" type="date"></div>
+  </div>
+  <label><input type="checkbox" id="n_paid" style="width:auto"> 참가비가 있거나 홍보 목적입니다</label>
+  <p><button class="btn" onclick="submitContest()">제보하기</button></p>
+  <div id="n_out"></div>
+ </div>
+</section>
+
+<!-- ========== 마이페이지 ========== -->
+<section class="tab" id="my">
+ <div class="pagehead"><h1>마이페이지</h1><p class="lead">저장한 성적의 변화와 내 계정 정보를 한곳에서 확인합니다.</p></div>
+ <div id="my_gate"></div>
+ <div id="my_body">
+  <div class="subnav" data-g="my"><button data-s="m1" class="on">성적 추이</button><button data-s="m2">성적 기록</button><button data-s="m3">내 정보</button></div>
+  <div class="sub on" id="m1"></div>
+  <div class="sub" id="m2"></div>
+  <div class="sub" id="m3"></div>
+ </div>
+</section>
+
+<!-- ========== 정책 ========== -->
+<section class="tab" id="policy"><div class="card" id="policyBody"></div></section>
+</main>
+</div>
+
+<footer><div class="wrap"><div class="fl">
+ <div><div class="logo">입시나침반</div><div>고등학생을 위한 무료 입시 도구</div></div>
+ <div><a onclick="showPolicy('privacy')">개인정보처리방침</a><a onclick="showPolicy('terms')">이용약관</a><a onclick="showPolicy('about')">사이트 소개</a><a class="demo-only" onclick="resetDemo()">데모 데이터 초기화</a></div>
+ </div><p>© 2026 입시나침반. 계산 결과와 해설은 참고용이며, 정확한 기준은 학교와 각 대학 모집요강을 확인하세요.</p></div></footer>
+
+<script>
+/* ---------- 공통 ---------- */
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+function toggleNav(v){const n=$('nav'),o=v===undefined?!n.classList.contains('open'):v;n.classList.toggle('open',o);$('dim').classList.toggle('on',o);document.body.style.overflow=o?'hidden':''}
+const CR={home:'홈',calc:'성적 계산기',guide:'입시 해설',saeng:'생기부 도우미',contest:'대회·제도',diag:'합격 진단',career:'진로·진학',my:'마이페이지',policy:'정책'};
+function go(t){toggleNav(false);$('crumb').textContent=CR[t];document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id===t));document.querySelectorAll('#nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);if(t==='saeng')renderMy();}
+document.querySelectorAll('#nav button[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('.subnav').forEach(nv=>nv.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ nv.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ [...nv.querySelectorAll('button')].forEach(x=>$(x.dataset.s).classList.toggle('on',x===b));
+ if(nv.dataset.g==='guide')$('artView').classList.add('hide');
+ if(b.dataset.s==='s4')renderMy();
+}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- 성적 계산기 ---------- */
+const CUT={9:[4,11,23,40,60,77,89,96,100],5:[10,34,66,90,100]};
+function rankCalc(){
+ const sys=$('r_sys').value,r=+$('r_rank').value,t=+$('r_total').value,tie=Math.max(1,+$('r_tie').value||1);
+ if(!r||!t||r>t){$('r_out').innerHTML='<p class="badge b-bad">석차와 수강자 수를 올바르게 입력하세요.</p>';return}
+ const mid=r+(tie-1)/2,pct=mid/t*100,g=CUT[sys].findIndex(c=>pct<=c)+1;
+ $('r_out').innerHTML=`<p>상위 <b>${pct.toFixed(2)}%</b> → <span class="big">${g}등급</span></p>`;
+ let prev=0;$('r_table').innerHTML='<tr><th>등급</th><th>누적 비율</th><th>해당 석차 (수강자 '+t+'명)</th></tr>'+CUT[sys].map((c,i)=>{const lo=Math.floor(prev/100*t)+1,hi=Math.floor(c/100*t);prev=c;return `<tr${i+1===g?' style="background:var(--accent-soft);color:var(--accent);font-weight:700"':''}><td>${i+1}</td><td>~${c}%</td><td>${lo}~${hi}등</td></tr>`}).join('');
+}
+function addG(n='',u='',g=''){const tr=document.createElement('tr');tr.innerHTML=`<td><input value="${n}" placeholder="과목명"></td><td><input type="number" min="1" value="${u}" placeholder="4"></td><td><input type="number" min="1" max="9" value="${g}" placeholder="2"></td><td><button class="btn sm red" onclick="this.closest('tr').remove()">삭제</button></td>`;$('g_rows').appendChild(tr)}
+['국어','수학','영어','통합사회'].forEach(s=>addG(s));
+function avgCalc(){let su=0,sg=0;[...$('g_rows').children].forEach(tr=>{const i=tr.querySelectorAll('input'),u=+i[1].value,g=+i[2].value;if(u&&g){su+=u;sg+=u*g}});
+ $('g_out').innerHTML=su?`<p>총 ${su}단위 · 평균 <span class="big">${(sg/su).toFixed(2)}등급</span></p>`:'<p class="badge b-bad">단위수와 등급을 입력하세요.</p>'}
+function gpaCalc(){const v=+$('p_v').value,f=+$('p_from').value,t=+$('p_to').value;if(!v||v>f){$('p_out').innerHTML='<p class="badge b-bad">평점을 확인하세요.</p>';return}
+ $('p_out').innerHTML=`<p><span class="big">${(v/f*t).toFixed(2)}</span> / ${t}</p>`}
+
+/* ---------- 입시 해설 ---------- */
+const ARTS={s:[
+ ['고교학점제, 3분 만에 이해하기',`<p>고교학점제는 학생이 진로에 맞춰 과목을 골라 듣고, 기준을 채우면 학점을 받아 졸업하는 제도입니다. 2025학년도 고1부터 전면 시행되었습니다.</p><h3>핵심 3가지</h3><p>① 3년 동안 정해진 학점을 이수해야 졸업할 수 있습니다.<br>② 과목마다 출석률과 학업 성취율 기준이 있어서, 기준에 못 미치면 보충 과정을 들어야 합니다.<br>③ 공통과목 외에 일반·진로·융합 선택과목을 직접 고릅니다.</p><h3>그래서 무엇을 준비할까?</h3><p>희망 학과가 권장하는 과목을 먼저 확인하세요. 대학들이 발표하는 '전공 연계 권장 과목'이 과목 선택의 가장 좋은 기준입니다.</p>`],
+ ['내신 5등급제, 9등급제와 뭐가 다를까',`<p>2025학년도 고1부터 내신 상대평가 등급이 9단계에서 5단계로 바뀌었습니다.</p><table><tr><th>등급</th><th>5등급제 누적</th><th>9등급제 누적</th></tr><tr><td>1</td><td>10%</td><td>4%</td></tr><tr><td>2</td><td>34%</td><td>11%</td></tr><tr><td>3</td><td>66%</td><td>23%</td></tr><tr><td>4</td><td>90%</td><td>40%</td></tr><tr><td>5</td><td>100%</td><td>60%</td></tr></table><p style="margin-top:10px">1등급 비율이 넓어진 만큼 등급만으로는 차이가 잘 드러나지 않습니다. 그래서 대학들이 원점수, 성취도, 세특 같은 정성 요소를 더 꼼꼼히 볼 가능성이 커졌습니다.</p>`],
+ ['수시 전형 종류 한눈에 보기',`<p><b>학생부교과</b>: 내신 성적 중심. 일부는 수능 최저기준이 있습니다.<br><b>학생부종합</b>: 생기부 전체(세특, 창체, 행특)를 보고 평가합니다.<br><b>논술</b>: 대학별 논술 시험 중심입니다.<br><b>실기·특기자</b>: 예체능이나 특정 분야의 실적을 봅니다.</p><p>수시는 보통 최대 6장까지 지원할 수 있습니다. 정확한 내용은 지원할 대학의 모집요강을 꼭 확인하세요.</p>`],
+ ['세특 잘 쌓는 법: 문장보다 활동이 먼저',`<p>세특은 선생님이 수업에서 관찰한 내용을 쓰는 항목입니다. 좋은 세특은 좋은 문장이 아니라 <b>좋은 활동</b>에서 나옵니다.</p><p>① 수업 내용에서 궁금한 점을 찾고 → ② 직접 자료를 조사하거나 실험한 뒤 → ③ 결과를 발표·보고서로 남기고 → ④ 다음 탐구로 이어 가세요.</p><p>이 흐름이 보이면 선생님도 구체적으로 쓸 수 있습니다. 생기부 도우미의 'AI 탐구 주제 추천'에서 출발점을 찾아보세요.</p>`]],
+ p:[
+ ['학부모가 알아야 할 2028 대입 개편 핵심',`<p>2028학년도 대입(2025년 고1부터 적용)의 큰 변화는 두 가지입니다.</p><p><b>① 내신 5등급제</b>: 등급 구간이 넓어져 1등급 학생이 늘어납니다.<br><b>② 통합형 수능</b>: 선택과목 없이 모든 수험생이 같은 과목(통합사회·통합과학 등)을 봅니다.</p><p>결과적으로 등급 차이가 줄어들어 생기부의 질적인 내용이 더 중요해질 수 있습니다. 자녀와 함께 진로에 맞는 과목 선택부터 점검해 보세요. 세부 사항은 교육부와 대교협의 최신 발표를 확인하세요.</p>`],
+ ['교육비 세액공제, 놓치지 마세요',`<p>자녀의 고등학교 수업료, 교복 구입비(한도 있음), 현장체험학습비(한도 있음), 방과후학교 수업료 등은 연말정산 교육비 세액공제 대상이 될 수 있습니다. 일반 학원비는 취학 전 아동을 제외하면 대상이 아닙니다.</p><p>한도와 대상은 해마다 바뀔 수 있으니 국세청 연말정산 안내를 꼭 확인하세요.</p>`],
+ ['자녀와 진로 대화를 시작하는 방법',`<p>"뭐 하고 싶어?"보다 "요즘 어떤 수업이 제일 재밌어?"처럼 구체적으로 물어보세요. 좋아하는 과목에서 관심 분야를 찾고, 관련 학과와 직업을 함께 찾아보는 것이 자연스러운 순서입니다. 커리어넷 같은 공공 진로 사이트의 무료 검사도 대화 소재로 좋습니다.</p>`]]};
+function renderArts(){['s','p'].forEach(k=>$('list_'+k).innerHTML=ARTS[k].map((a,i)=>`<li onclick="openArt('${k}',${i})">${a[0]}</li>`).join(''))}
+function openArt(k,i){const a=ARTS[k][i];$('artView').innerHTML=`<article><h2>${a[0]}</h2>${a[1]}<p class="muted">최종 업데이트: 2026-10-11 · 제도 내용은 바뀔 수 있으니 공식 발표를 확인하세요.</p></article>`;$('artView').classList.remove('hide');$('artView').scrollIntoView({behavior:'smooth'})}
+renderArts();
+
+/* ---------- 바이트 계산기 ---------- */
+function bytes(s){let b=0;for(const ch of s.replace(/\r\n/g,'\n')){if(ch==='\n')b+=2;else if(/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/.test(ch))b+=3;else if(ch.charCodeAt(0)<128)b+=1;else b+=3}return b}
+function updB(){const lim=$('b_lim').value==='c'?+$('b_custom').value||0:+$('b_lim').value,t=$('b_txt').value,b=bytes(t),r=lim-b;
+ $('b_b').textContent=b.toLocaleString();$('b_r').textContent=r.toLocaleString();$('b_r').style.color=r<0?'var(--bad)':'var(--ac)';
+ $('b_c').textContent=`${[...t].length} / ${[...t.replace(/\s/g,'')].length}`;
+ $('b_bar').style.width=Math.min(100,lim?b/lim*100:0)+'%';$('b_bar').style.background=r<0?'var(--bad)':'var(--ac)'}
+$('b_txt').oninput=updB;$('b_custom').oninput=updB;$('b_lim').onchange=()=>{$('b_cwrap').classList.toggle('hide',$('b_lim').value!=='c');updB()};
+
+/* ---------- 합격생 데이터 (데모: 원문 없이 추출 데이터만 저장) ---------- */
+const MAJORS=['컴퓨터·SW','의약·보건','경영·경제','생명·화학','기계·전자','사회·행정','어문·인문','교육'];
+const UNIS=['서울 주요 10개 대학','수도권 대학','지방 거점 국립대','지방 사립대','교육대학','과학기술원'];
+const SEED=[ // 예시 데이터 — 실제 서비스에서는 서버 DB의 추출 데이터로 대체
+ ['컴퓨터·SW','정보','급식 잔반 데이터로 배식량 예측 모델 만들기',1],['컴퓨터·SW','수학','그래프 이론으로 통학 버스 최적 경로 분석',1],['컴퓨터·SW','정보','공공 API로 교내 미세먼지 알림 앱 제작',1],['컴퓨터·SW','윤리','생성형 AI 저작권 쟁점 토론과 보고서',1],['컴퓨터·SW','수학','암호화 원리(RSA)와 소수의 성질 탐구',0],['컴퓨터·SW','정보','파이썬으로 교내 설문 자동 분석',1],['컴퓨터·SW','물리','센서 데이터로 걸음수 측정 정확도 비교',0],
+ ['의약·보건','생명과학','항생제 내성균 증가 원인 문헌 조사',1],['의약·보건','화학','진통제 성분별 작용 원리 비교',1],['의약·보건','생명과학','수면 시간과 집중력 관계 설문 분석',1],['의약·보건','윤리','연명의료 결정제도 쟁점 토론',1],['의약·보건','화학','pH에 따른 효소 활성 실험',0],['의약·보건','통계','지역별 응급실 접근성 데이터 분석',1],
+ ['경영·경제','경제','학교 매점 가격 정책과 수요 탄력성 분석',1],['경영·경제','수학','복리와 적금 상품 비교 모델링',1],['경영·경제','사회','지역 상권 공실률 변화 원인 조사',1],['경영·경제','경제','구독 경제 기업 사례 비교',0],['경영·경제','정보','엑셀로 동아리 예산 관리 시스템 설계',1],
+ ['생명·화학','화학','천연 지시약 만들기와 pH 측정',1],['생명·화학','생명과학','플라나리아 재생 실험 관찰',1],['생명·화학','화학','미세플라스틱 검출 실험',1],['생명·화학','생명과학','유전자 가위 기술의 윤리 쟁점 보고서',1],['생명·화학','환경','교내 수질 측정과 개선 방안',0]];
+function getPool(){return SEED.map(s=>({major:s[0],subj:s[1],topic:s[2],verified:!!s[3],fraud:false})).concat(LS.get('pool',[]).filter(p=>!p.fraud))}
+MAJORS.forEach(m=>$('a_major').add(new Option(m)));
+['정보','수학','물리','화학','생명과학','경제','사회','윤리','통계','환경','국어','영어'].forEach(s=>$('a_subj').add(new Option(s)));
+
+function recommend(){
+ const m=$('a_major').value,s=$('a_subj').value;let pool=getPool().filter(p=>p.major===m&&(!s||p.subj===s));
+ const v=pool.filter(p=>p.verified).length,u=pool.length-v;
+ if(pool.length<5){$('a_out').innerHTML=`<div class="notice">아직 이 조건의 자료가 <b>${pool.length}건</b>뿐이라 추천하지 않습니다. 특정인의 자료가 드러나지 않도록 5건 이상일 때만 추천합니다. 과목을 '전체'로 바꿔 보세요.</div>`;return}
+ // 인증 1.0 / 미인증 0.3 가중치로 과목별 경향 집계
+ const w={};pool.forEach(p=>w[p.subj]=(w[p.subj]||0)+(p.verified?1:.3));
+ const ranked=Object.entries(w).sort((a,b)=>b[1]-a[1]);
+ const tot=ranked.reduce((a,b)=>a+b[1],0);
+ // 원문을 그대로 쓰지 않고 '방향'으로 재구성한 추천 (실서비스에서는 AI가 생성 후 유사도 검사)
+ const ideas=pool.sort((a,b)=>b.verified-a.verified).slice(0,4).map(p=>`<li><b>${p.subj}</b> 수업과 연결해 '${keyword(p.topic)}' 쪽으로 탐구를 시작해 보세요. 조사 → 직접 분석·실험 → 발표 순서로 이어 가면 좋습니다. ${p.verified?'<span class="badge b-ok">인증 근거</span>':'<span class="badge b-warn">미인증 근거</span>'}</li>`).join('');
+ $('a_out').innerHTML=`<div class="card" style="background:var(--soft)"><h3>${esc(m)} 합격생 탐구 경향</h3><p class="muted">근거: <span class="badge b-ok">인증 ${v}건</span> <span class="badge b-warn">미인증 ${u}건</span> · 인증 자료 가중치 1.0, 미인증 0.3 ${v<5?' · <b>인증 자료가 적어 참고용입니다</b>':''}</p>
+ ${ranked.slice(0,5).map(([k,x])=>`<div style="margin:6px 0">${k} <span class="muted">${Math.round(x/tot*100)}%</span><div class="bar"><i style="width:${x/tot*100}%"></i></div></div>`).join('')}
+ <h3>추천 탐구 방향</h3><ul>${ideas}</ul><p class="muted">이 추천은 활동의 출발점입니다. 생기부 문장은 선생님이 활동을 보고 직접 씁니다.</p></div>`;
+}
+function keyword(t){return t.replace(/(만들기|제작|분석|조사|탐구|보고서|실험|관찰|비교|설계|토론|과|와)\s*/g,' ').trim().split(' ').slice(0,3).join(' ')}
+
+/* ---------- 업로드 흐름 ---------- */
+let U={};
+function setStep(n){[...$('u_steps').children].forEach((d,i)=>{d.className=i<n?'done':i===n?'on':''})}
+function stepAgree(){setStep(0);U={};$('u_body').innerHTML=`
+ <div class="notice"><b>올리기 전에 꼭 읽어 주세요</b><br>
+ · 만 14세 이상, 대학에 합격한 본인만 올릴 수 있습니다.<br>
+ · 한 사람당 1건만 올릴 수 있습니다. 합격 대학은 여러 곳 등록할 수 있습니다.<br>
+ · 올린 원문은 <b>본인만</b> 볼 수 있고, 다른 사람과 외부에는 공개되지 않습니다.<br>
+ · 이름·학교·연락처 같은 개인정보는 자동으로 지워지고, 지우기 전 원본은 저장하지 않습니다.<br>
+ · 합격증 이미지는 인증 직후 삭제됩니다.<br>
+ · 언제든지 내 자료함에서 수정·삭제할 수 있습니다.</div>
+ <label>생년월일</label><input type="date" id="u_birth">
+ <label><input type="checkbox" id="u_a1" style="width:auto"> (필수) 개인정보 수집·이용에 동의합니다 <a style="color:var(--ac);cursor:pointer" onclick="showPolicy('privacy')">[전문 보기]</a></label>
+ <label><input type="checkbox" id="u_a2" style="width:auto"> (필수) 본인이 직접 받은 생기부이며, 본인이 대학에 합격했습니다</label>
+ <p><button class="btn" onclick="checkAge()">다음</button></p><div id="u_msg"></div>`}
+function checkAge(){
+ const b=$('u_birth').value;if(!b||!$('u_a1').checked||!$('u_a2').checked){$('u_msg').innerHTML='<p class="badge b-bad">생년월일 입력과 필수 동의가 필요합니다.</p>';return}
+ const d=new Date(b),n=new Date();let age=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))age--;
+ if(age<14){$('u_msg').innerHTML='<p class="badge b-bad">만 14세 미만은 자료를 올릴 수 없습니다.</p>';return}
+ U.age=age;stepAuth()}
+function stepAuth(){setStep(1);$('u_body').innerHTML=`
+ <p>휴대폰 본인인증으로 <b>한 사람당 1건</b>을 확인합니다. 실명은 저장하지 않고, 인증사가 준 고유값(CI)을 암호화한 값만 보관합니다.</p>
+ <div class="notice">데모 모드: 실제 PASS 인증 대신 이름과 휴대폰 번호로 고유값을 흉내 냅니다. 실서비스에서는 본인인증 업체(NICE, KG이니시스 등) 연동이 필요합니다.</div>
+ <div class="row"><div><label>이름</label><input id="u_name"></div><div><label>휴대폰 번호</label><input id="u_phone" placeholder="01012345678"></div></div>
+ <p><button class="btn" onclick="doAuth()">본인인증</button></p><div id="u_msg"></div>`}
+async function doAuth(){
+ const nm=$('u_name').value.trim(),ph=$('u_phone').value.replace(/\D/g,'');if(!nm||ph.length<10){$('u_msg').innerHTML='<p class="badge b-bad">이름과 번호를 확인하세요.</p>';return}
+ const ci=await sha('CI|'+nm+'|'+ph);
+ const banned=LS.get('banned',[]),reg=LS.get('registry',{});
+ if(banned.includes(ci)){$('u_msg').innerHTML='<p class="badge b-bad">위조 확정 이력이 있어 업로드할 수 없습니다.</p>';return}
+ if(LS.get('mine',null)&&LS.get('mine').ci===ci){$('u_msg').innerHTML='<p class="badge b-warn">이미 올린 자료가 있습니다. 내 자료함에서 수정해 주세요.</p>';return}
+ if((reg[ci]||0)>=2){$('u_msg').innerHTML='<p class="badge b-bad">재업로드 허용 횟수(1회)를 모두 사용했습니다.</p>';return}
+ U.ci=ci;U.name=nm;LS.set('session',{ci});$('userState').textContent='본인인증 완료';document.querySelectorAll('.ustate').forEach(e=>e.textContent='본인인증 완료');stepInput()}
+function stepInput(){setStep(2);$('u_body').innerHTML=`
+ <div class="row"><div><label>합격 계열</label><select id="u_major">${MAJORS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <div><label>전형</label><select id="u_adm"><option>학생부종합</option><option>학생부교과</option><option>논술</option><option>정시</option><option>기타</option></select></div>
+ <div><label>입학 연도</label><select id="u_year"><option>2027</option><option>2026</option><option>2025</option></select></div></div>
+ <label>합격 대학 그룹 (여러 개 선택 가능)</label><div>${UNIS.map(u=>`<label style="display:inline-block;font-weight:400;margin-right:12px"><input type="checkbox" name="u_uni" value="${u}" style="width:auto"> ${u}</label>`).join('')}</div>
+ <label>내신 평균 등급 (선택, 합격 가능성 진단 보정에만 쓰임)</label><div class="row"><div><input id="u_grade" type="number" step="0.01" min="1" max="9" placeholder="예: 2.35"></div><div><select id="u_gsys"><option value="9">9등급제</option><option value="5">5등급제</option></select></div></div>
+ <label>활동 1 · 연결 과목</label><input id="u_s1" placeholder="예: 정보">
+ <label>활동 1 · 탐구 주제 요약</label><input id="u_t1" placeholder="예: 급식 잔반 데이터로 배식량 예측">
+ <label>활동 2 · 연결 과목 (선택)</label><input id="u_s2">
+ <label>활동 2 · 탐구 주제 요약 (선택)</label><input id="u_t2">
+ <label>생기부 원문 (선택, 본인만 열람 가능)</label><textarea id="u_raw" placeholder="세특·창체 원문을 붙여 넣을 수 있습니다. 다음 단계에서 개인정보가 자동으로 지워집니다."></textarea>
+ <p><button class="btn" onclick="toFilter()">개인정보 검사</button></p><div id="u_msg"></div>`}
+
+/* 개인정보 자동 필터: 1차 규칙(패턴) + 2차 문맥(학교·교사·지역·수상명 등) */
+const PII=[
+ [/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g,'[전화번호]'],[/0\d{1,2}[-\s.]\d{3,4}[-\s.]\d{4}/g,'[전화번호]'],
+ [/[\w.+-]+@[\w-]+\.[\w.]+/g,'[이메일]'],[/\d{6}[-\s]?[1-4]\d{6}/g,'[주민번호]'],
+ [/[가-힣]{2,10}(고등학교|중학교|초등학교|여고|외고|과학고|국제고|자사고)/g,'[학교명]'],[/[가-힣]{2,6}(고|중)\s(?=\d|학생|재학)/g,'[학교명] '],
+ [/[가-힣]{2,4}\s?(선생님|교사|교수님|담임)/g,'[교사명]'],
+ [/[가-힣]{1,10}(시|군|구)\s[가-힣]{1,10}(동|읍|면|로|길)(\s?\d+(-\d+)?)?/g,'[주소]'],
+ [/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)[가-힣]*\s?(교육청|시|도)?\s?(주최|주관)?/g,'[지역]'],
+ [/제?\s?\d{1,2}\s?회\s?[가-힣A-Za-z0-9 ]{2,20}(대회|경진대회|올림피아드|공모전)/g,'[대회명]'],
+ [/(금상|은상|동상|대상|최우수상|우수상|장려상)/g,'[수상]'],[/\d{1,2}학년\s?\d{1,2}반\s?\d{1,2}번/g,'[학번]'],
+ [/(이름|성명)\s?[:：]?\s?[가-힣]{2,4}/g,'[이름]']];
+function scrub(t,name){let out=t,hits=[];
+ if(name){const re=new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');if(re.test(out)){hits.push(name);out=out.replace(re,'[이름]')}
+  const given=name.slice(1);if(given.length>=2){const r2=new RegExp(given,'g');if(r2.test(out)){hits.push(given);out=out.replace(r2,'[이름]')}}}
+ PII.forEach(([re,rep])=>{out=out.replace(re,m=>{hits.push(m);return rep})});return {out,hits}}
+function toFilter(){
+ const unis=[...document.querySelectorAll('[name=u_uni]:checked')].map(x=>x.value);
+ if(!unis.length||!$('u_s1').value.trim()||!$('u_t1').value.trim()){$('u_msg').innerHTML='<p class="badge b-bad">합격 대학 그룹과 활동 1은 필수입니다.</p>';return}
+ const acts=[[$('u_s1').value,$('u_t1').value],[$('u_s2').value,$('u_t2').value]].filter(a=>a[0].trim()&&a[1].trim());
+ let allHits=[];const clean=acts.map(([s,t])=>{const r=scrub(t,U.name);allHits.push(...r.hits);return {subj:s.trim(),topic:r.out}});
+ const raw=scrub($('u_raw').value,U.name);allHits.push(...raw.hits);
+ U.data={grade:+$('u_grade').value||null,gsys:+$('u_gsys').value,major:$('u_major').value,adm:$('u_adm').value,year:$('u_year').value,unis,acts:clean,raw:raw.out};
+ setStep(3);
+ $('u_body').innerHTML=`<p>개인정보로 보이는 <b>${allHits.length}곳</b>을 자동으로 지웠습니다. 지우기 전 원본은 저장되지 않습니다.</p>
+ ${allHits.length?`<p>${[...new Set(allHits)].map(h=>`<span class="del">${esc(h)}</span>`).join(' ')}</p>`:''}
+ <h3>저장될 내용 미리 보기</h3><table><tr><th>과목</th><th>탐구 주제</th></tr>${clean.map(a=>`<tr><td>${esc(a.subj)}</td><td>${esc(a.topic)}</td></tr>`).join('')}</table>
+ ${raw.out?`<h3>원문 (본인만 열람)</h3><div class="card" style="white-space:pre-wrap">${esc(raw.out)}</div>`:''}
+ <div class="notice">자동 필터는 완벽하지 않습니다. 남아 있는 개인정보가 보이면 이전 단계로 돌아가 직접 지워 주세요.</div>
+ <p><button class="btn ghost" onclick="stepInput()">이전 단계</button> <button class="btn" onclick="stepCert()">확인했습니다, 다음</button></p>`}
+function stepCert(){setStep(4);$('u_body').innerHTML=`
+ <p>합격증을 올리면 <span class="badge b-ok">합격 인증</span> 배지가 붙고 AI 추천에서 우선 반영됩니다. 올리지 않으면 배지 없이 후순위로 반영됩니다.</p>
+ <label>합격증 이미지 (선택)</label><input type="file" id="u_cert" accept="image/*">
+ <label>합격증에 적힌 이름</label><input id="u_cname" placeholder="본인인증 이름과 같아야 합니다">
+ <p class="muted">이미지는 위조 검사 후 즉시 삭제되고, '인증 여부 / 대학 그룹 / 입학 연도'만 남습니다.</p>
+ <p><button class="btn" onclick="finish(true)">인증하고 저장</button> <button class="btn ghost" onclick="finish(false)">인증 없이 저장</button></p><div id="u_msg"></div>`}
+
+/* 위조 감지 (데모: 브라우저에서 할 수 있는 검사만 수행, 실서비스는 서버에서 양식 비교·편집 흔적 분석 추가) */
+async function fraudCheck(file,cname){
+ const flags=[];const buf=new Uint8Array(await file.arrayBuffer());
+ const hash=await sha([...buf.slice(0,200000)].join(','));
+ if(LS.get('certHashes',[]).includes(hash))flags.push(['bad','이미 다른 인증에 사용된 이미지입니다']);
+ const head=new TextDecoder('latin1').decode(buf.slice(0,65536));
+ if(/Photoshop|GIMP|Pixlr|Canva|Picsart|Snapseed/i.test(head))flags.push(['warn','이미지 편집 프로그램 흔적이 있습니다']);
+ if(cname.trim()!==U.name)flags.push(['warn','합격증 이름과 본인인증 이름이 다릅니다 (부모님 명의 휴대폰일 수 있어 운영자가 검토합니다)']);
+ if(file.size<20000)flags.push(['warn','해상도가 너무 낮아 확인이 어렵습니다']);
+ const status=flags.some(f=>f[0]==='bad')?'rejected':flags.length?'review':'verified';
+ return {status,flags,hash}}
+async function finish(withCert){
+ let cert={status:'none',flags:[]};
+ if(withCert){const f=$('u_cert').files[0];if(!f||!$('u_cname').value.trim()){$('u_msg').innerHTML='<p class="badge b-bad">합격증 이미지와 이름을 입력하세요.</p>';return}
+  cert=await fraudCheck(f,$('u_cname').value);
+  if(cert.status==='rejected'){$('u_msg').innerHTML=`<p class="badge b-bad">인증 반려</p><ul>${cert.flags.map(x=>`<li>${x[1]}</li>`).join('')}</ul>`;return}
+  LS.set('certHashes',LS.get('certHashes',[]).concat(cert.hash));}
+ const reg=LS.get('registry',{});reg[U.ci]=(reg[U.ci]||0)+1;LS.set('registry',reg);
+ const id='r'+Date.now();
+ const mine={id,ci:U.ci,...U.data,cert:cert.status,flags:cert.flags.map(x=>x[1]),created:new Date().toISOString().slice(0,10)};
+ LS.set('mine',mine);
+ LS.set('pool',LS.get('pool',[]).concat(mine.acts.map(a=>({id,major:mine.major,subj:a.subj,topic:a.topic,verified:cert.status==='verified',fraud:false}))));
+ U={};setStep(5);
+ $('u_body').innerHTML=`<p class="badge b-ok">저장 완료</p><p>${cert.status==='verified'?' 합격 인증이 완료되었습니다.':cert.status==='review'?'인증 검토 중입니다. 검토가 끝나기 전까지는 미인증 자료로 반영됩니다.':'미인증 자료로 저장되었습니다. 나중에 내 자료함에서 인증할 수 있습니다.'}</p><button class="btn" onclick="openMy()">내 자료함 보기</button>`}
+function openMy(){document.querySelector('[data-s=s4]').click()}
+
+/* ---------- 내 자료함 (본인 열람·수정·삭제) ---------- */
+function renderMy(){
+ if(!$('my_out'))return;const m=LS.get('mine',null);
+ if(!m){$('my_out').innerHTML='<p class="muted">올린 자료가 없습니다.</p>';if(!$('u_body').innerHTML)stepAgree();return}
+ const badge=m.cert==='verified'?'<span class="badge b-ok">합격 인증</span>':m.cert==='review'?'<span class="badge b-info">인증 검토 중</span>':m.cert==='fraud'?'<span class="badge b-bad">인증 취소 (위조 확정)</span>':'<span class="badge b-warn">미인증</span>';
+ $('my_out').innerHTML=`<p>${badge} · 등록일 ${m.created}</p>
+ <table><tr><th>계열</th><td>${esc(m.major)}</td></tr><tr><th>전형</th><td>${esc(m.adm)}</td></tr><tr><th>입학 연도</th><td>${m.year}</td></tr><tr><th>합격 대학 그룹</th><td>${m.unis.map(esc).join(', ')}</td></tr></table>
+ <h3>활동</h3><table><tr><th>과목</th><th>탐구 주제</th></tr>${m.acts.map(a=>`<tr><td>${esc(a.subj)}</td><td>${esc(a.topic)}</td></tr>`).join('')}</table>
+ ${m.raw?`<h3>원문 (본인만 볼 수 있음)</h3><div class="card" style="white-space:pre-wrap">${esc(m.raw)}</div>`:''}
+ ${m.flags&&m.flags.length?`<div class="notice">검토 사유: ${m.flags.map(esc).join(' / ')}</div>`:''}
+ <p><button class="btn ghost sm" onclick="editMy()">수정하기</button> <button class="btn red sm" onclick="delMy()">삭제하기</button></p>
+ <details><summary class="muted">운영자 데모 기능</summary><p><button class="btn sm" onclick="admin('verified')">검토 승인</button> <button class="btn red sm" onclick="admin('fraud')">위조 확정</button></p></details>
+ <p class="muted">다른 사용자와 외부에서는 이 자료를 볼 수 없습니다. AI 추천에는 과목·주제 키워드만 쓰입니다.</p>`;
+ $('u_body').innerHTML='<p class="muted">이미 자료를 올렸습니다. 한 사람당 1건만 올릴 수 있으며, 내 자료함에서 수정할 수 있습니다.</p>';setStep(5)}
+function delMy(){if(!confirm('자료를 삭제할까요? 삭제하면 AI 추천 통계에서도 빠집니다. 재업로드는 1회만 가능합니다.'))return;const m=LS.get('mine');LS.set('pool',LS.get('pool',[]).filter(p=>p.id!==m.id));localStorage.removeItem('mine');$('u_body').innerHTML='';renderMy()}
+function editMy(){const m=LS.get('mine');U={ci:m.ci,name:prompt('본인 확인을 위해 이름을 다시 입력하세요')||''};if(!U.name)return;
+ LS.set('pool',LS.get('pool',[]).filter(p=>p.id!==m.id));localStorage.removeItem('mine');const r=LS.get('registry',{});r[m.ci]=Math.max(0,(r[m.ci]||1)-1);LS.set('registry',r);
+ document.querySelector('[data-s=s3]').click();stepInput()}
+function admin(st){const m=LS.get('mine');m.cert=st;LS.set('mine',m);
+ LS.set('pool',LS.get('pool',[]).map(p=>p.id===m.id?{...p,verified:st==='verified',fraud:st==='fraud'}:p));
+ if(st==='fraud')LS.set('banned',LS.get('banned',[]).concat(m.ci));renderMy()}
+
+/* ---------- 대회·제도 ---------- */
+const today=new Date();const dPlus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const C_SEED=[ // 예시 항목 — 실제 운영 시 AI 수집 + 제보 승인 데이터로 대체
+ {t:'(예시) 청소년 과학탐구 보고서 공모',type:'대회',field:'과학',tg:'고등학생',due:dPlus(9),host:'예시 주최 기관',record:'교내 대회만 기재 가능',paid:false,src:'AI 수집'},
+ {t:'(예시) 고교생 SW·AI 아이디어 해커톤',type:'대회',field:'SW·AI',tg:'고등학생',due:dPlus(21),host:'예시 주최 기관',record:'기재 불가 (교외 대회)',paid:false,src:'사용자 제보'},
+ {t:'(예시) 청소년 인문학 글쓰기 공모전',type:'대회',field:'인문·사회',tg:'중학생',due:dPlus(3),host:'예시 주최 기관',record:'기재 불가 (교외 대회)',paid:false,src:'AI 수집'},
+ {t:'(예시) 저소득층 학생 교육급여·교육비 지원',type:'제도',field:'장학·지원',tg:'고등학생',due:dPlus(45),host:'교육청 (예시)',record:'해당 없음',paid:false,src:'AI 수집'},
+ {t:'(예시) 진로 체험 여름 캠프',type:'대회',field:'예술',tg:'고등학생',due:dPlus(-2),host:'예시 업체',record:'기재 불가',paid:true,src:'사용자 제보'}];
+function dday(d){const n=Math.ceil((new Date(d)-new Date(today.toISOString().slice(0,10)))/864e5);return n<0?'마감':n===0?'D-DAY':'D-'+n}
+function renderC(){
+ let L=C_SEED.concat(LS.get('cApproved',[])).map((x,i)=>({...x,i}));
+ const ft=$('f_type').value,ff=$('f_field').value,fg=$('f_tg').value;
+ L=L.filter(x=>(!ft||x.type===ft)&&(!ff||x.field===ff)&&(!fg||x.tg===fg)&&(!$('f_open').checked||dday(x.due)!=='마감'));
+ L.sort($('f_sort').value==='d'?(a,b)=>a.due.localeCompare(b.due):(a,b)=>b.i-a.i);
+ $('c_list').innerHTML=L.length?L.map(x=>{const dd=dday(x.due);return `<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><h3 style="margin:0">${esc(x.t)} ${x.paid?'<span class="badge b-bad">유료·광고</span>':''}</h3>
+ <p class="muted" style="margin:4px 0">${x.type} · ${x.field} · ${x.tg} · 주최 ${esc(x.host)} · 마감 ${x.due} · 출처: ${x.src}</p>
+ <span class="badge b-info">생기부: ${esc(x.record)}</span></div>
+ <div style="text-align:right"><span class="big" style="font-size:22px;color:${dd==='마감'?'#9a9a9a':/^D-[0-7]$|D-DAY/.test(dd)?'var(--bad)':'var(--ac)'}">${dd}</span><br><button class="btn ghost sm" onclick="alert('신고가 접수되었습니다. 운영자가 확인합니다.')">신고</button></div></div></div>`}).join(''):'<div class="card muted">조건에 맞는 항목이 없습니다.</div>'}
+['f_type','f_field','f_tg','f_sort','f_open'].forEach(id=>$(id).onchange=renderC);
+function submitContest(){
+ const t=$('n_title').value.trim(),u=$('n_url').value.trim(),d=$('n_due').value;
+ if(!t||!/^https?:\/\/.+\..+/.test(u)||!d){$('n_out').innerHTML='<p class="badge b-bad">이름, 올바른 원문 링크, 마감일은 필수입니다.</p>';return}
+ const all=C_SEED.concat(LS.get('cApproved',[]),LS.get('cPending',[]));
+ const norm=s=>s.replace(/[\s()\[\]0-9제회예시]/g,'');
+ if(all.some(x=>norm(x.t)===norm(t)||x.url===u)){$('n_out').innerHTML='<p class="badge b-warn">이미 등록되었거나 검토 중인 항목입니다.</p>';return}
+ const item={t,url:u,type:$('n_type').value,field:$('n_field').value,tg:$('n_tg').value,due:d,host:'제보 (확인 중)',record:'운영자 확인 중',paid:$('n_paid').checked,src:'사용자 제보'};
+ LS.set('cPending',LS.get('cPending',[]).concat(item));
+ $('n_out').innerHTML=`<p class="badge b-ok">제보가 접수되었습니다. 운영자 승인 후 게시됩니다.</p> <button class="btn sm ghost" onclick="approveAll()">(운영자 데모) 대기 중 제보 모두 승인</button>`}
+function approveAll(){LS.set('cApproved',LS.get('cApproved',[]).concat(LS.get('cPending',[])));LS.set('cPending',[]);renderC();$('n_out').innerHTML='<p class="badge b-ok">승인 완료</p>'}
+renderC();
+
+/* ---------- 정책 페이지 ---------- */
+const POL={
+privacy:`<h2>개인정보처리방침</h2><p class="muted">시행일: 2026-10-11 · 운영자 정보와 연락처는 실제 운영 전에 기재하세요.</p>
+<h3>1. 수집 항목과 목적</h3><table><tr><th>구분</th><th>항목</th><th>목적</th><th>보관 기간</th></tr>
+<tr><td>본인인증</td><td>본인확인 고유값(CI)의 암호화 값, 생년월일</td><td>1인 1건 제한, 만 14세 이상 확인</td><td>회원 탈퇴 시까지 (위조 확정 시 재가입 방지를 위해 1년)</td></tr>
+<tr><td>합격 인증</td><td>합격증 이미지 (일시), 인증 결과, 대학 그룹, 입학 연도</td><td>합격 여부 확인, 위조 방지</td><td>이미지는 검사 직후 즉시 삭제, 결과값은 자료 삭제 시까지</td></tr>
+<tr><td>성적 기록</td><td>시험 구분(학년·학기·중간/기말), 과목, 등급, 상위 비율, 단위수</td><td>마이페이지 성적 추이 제공 (본인만 열람, 통계·추천에 사용하지 않음)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
+<tr><td>생기부 자료</td><td>계열, 전형, 과목, 탐구 주제 요약, 원문(선택, 개인정보 자동 삭제 후)</td><td>AI 탐구 주제 추천 통계</td><td>본인 삭제 시 즉시</td></tr></table>
+<h3>2. 공개 범위</h3><p>올린 원문과 개별 자료는 본인만 볼 수 있습니다. 다른 이용자와 외부에는 5건 이상 묶인 통계와 추천만 보여 주며, 원문과 비슷한 문장은 자동으로 차단합니다.</p>
+<h3>3. 개인정보 자동 삭제</h3><p>이름, 학교명, 교사명, 연락처, 주소, 지역, 대회·수상명 등은 저장 전에 자동으로 지우고, 지우기 전 원본은 저장하지 않습니다.</p>
+<h3>4. 이용자의 권리</h3><p>이용자는 언제든지 자신의 자료를 열람·수정·삭제하고 처리 정지를 요구할 수 있습니다. 만 14세 미만은 자료를 올릴 수 없습니다. 보호자가 삭제를 요청하면 지체 없이 처리합니다.</p>
+<h3>5. 제3자 제공·위탁</h3><p>개인정보를 제3자에게 팔거나 제공하지 않습니다. 본인인증(인증 업체), AI 분석(AI API 업체), 서버 운영 업체에 처리를 위탁할 수 있으며, 실제 업체명은 운영 전에 기재합니다.</p>
+<h3>6. 개인정보 보호책임자</h3><p>이름 / 이메일: (운영 전 기재)</p>`,
+terms:`<h2>이용약관</h2><p>1. 계산기와 해설은 참고용이며, 실제 성적과 입시 결과는 학교와 대학의 공식 기준을 따릅니다.<br>2. 자료는 본인이 받은 생기부와 본인의 합격 사실에 대해서만 올릴 수 있습니다.<br>3. 위조 합격증, 타인의 자료, 허위 정보를 올리면 자료를 삭제하고 이용을 제한합니다.<br>4. AI 추천은 탐구 방향을 제안할 뿐, 생기부 문장을 대신 써 주지 않습니다.<br>5. 대회·제도 정보는 원문 링크를 기준으로 하며, 일정은 반드시 주최 측 공지를 확인하세요.</p>`,
+about:`<h2>사이트 소개</h2><p>입시나침반은 고등학생이 성적을 계산하고, 입시 제도를 이해하고, 합격생들의 탐구 경향을 참고해 스스로 활동을 설계할 수 있도록 돕는 무료 사이트입니다.</p>`};
+function showPolicy(k){$('policyBody').innerHTML=POL[k];go('policy')}
+function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(업로드, 제보, 인증 기록)를 모두 지울까요?')){['pool','mine','registry','banned','certHashes','cPending','cApproved','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
+stepAgree();
+
+/* ---------- 등록 현황 ---------- */
+const STAT_MIN_TOTAL=100,STAT_MIN_CELL=5;
+async function getStats(){ // 실서비스: live.js가 서버 집계로 교체
+ const P=getPool(),ids={};P.forEach(p=>{const k=p.id||p.topic;ids[k]=ids[k]||p});
+ const recs=Object.values(ids);const by={};recs.forEach(r=>{by[r.major]=by[r.major]||{n:0,v:0};by[r.major].n++;if(r.verified)by[r.major].v++});
+ return {total:recs.length,verified:recs.filter(r=>r.verified).length,byMajor:by}}
+async function renderStats(){
+ const st=await getStats();
+ const html=st.total<STAT_MIN_TOTAL?`<h2>합격생 자료 모으는 중</h2><p class="muted">자료가 ${STAT_MIN_TOTAL}건 이상 모이면 등록 현황을 공개합니다. 합격생이라면 후배를 위해 자료를 기부해 주세요.</p>`:
+ `<h2>합격생 자료 등록 현황</h2><div class="row"><div><div class="muted">전체</div><div class="big">${st.total.toLocaleString()}</div></div><div><div class="muted">합격 인증</div><div class="big">${st.verified.toLocaleString()}</div></div></div>
+ <table style="margin-top:14px"><tr><th>계열</th><th>자료</th><th>인증</th></tr>${Object.entries(st.byMajor).map(([m,x])=>`<tr><td>${esc(m)}</td><td>${x.n<STAT_MIN_CELL?'5건 미만':x.n}</td><td>${x.n<STAT_MIN_CELL?'-':x.v}</td></tr>`).join('')}</table>`;
+ ['statsHome','statsUp'].forEach(id=>{if($(id))$(id).innerHTML=id==='statsUp'?`<div class="notice">${html.replace(/<h2>/,'<b>').replace('</h2>','</b><br>')}</div>`:html})}
+
+/* ---------- 합격 진단 ---------- */
+let ADM=[];
+async function loadAdm(){try{ADM=await (await fetch(AU,{cache:'no-store'})).json()}catch(e){ADM=window.ADM_FALLBACK||[]}
+ const g=[...new Set(ADM.map(a=>a.group))],m=[...new Set(ADM.map(a=>a.major))];
+ g.forEach(x=>$('d_group').add(new Option(x)));m.forEach(x=>$('d_major').add(new Option(x)));
+ const sample=ADM.some(a=>a.sample);$('d_src').innerHTML=sample?'<span class="badge b-warn">현재 예시 데이터</span>':''}
+// 5등급 → 9등급 근사 (누적비율 중간값 기준, 참고용)
+function interp(x,X,Y){if(x<=X[0])return Y[0];for(let i=1;i<X.length;i++)if(x<=X[i])return Y[i-1]+(Y[i]-Y[i-1])*(x-X[i-1])/(X[i]-X[i-1]);return Y[Y.length-1]}
+function g5to9(g){const pct=interp(g,[1,2,3,4,5],[5,22,50,78,95]);return +interp(pct,[2,7.5,17,31.5,50,68.5,83,92.5,98],[1,2,3,4,5,6,7,8,9]).toFixed(2)}
+function fromCalc(){const t=$('g_out')?$('g_out').innerText.match(/평균\s*([\d.]+)/):null;if(t){$('d_grade').value=t[1];$('d_sys').value='9'}else alert('성적 계산기의 "평균 등급"을 먼저 계산하세요.')}
+async function calib(major,group){return null} // 실서비스: live.js가 인증 합격생 중앙값으로 교체
+async function diagnose(){
+ let g=+$('d_grade').value;const sys=$('d_sys').value,adm=$('d_adm').value,mj=$('d_major').value,gr=$('d_group').value;
+ if(!g||g<1||g>(sys==='5'?5:9)){$('d_out').innerHTML='<div class="card"><span class="badge b-bad">등급을 올바르게 입력하세요.</span></div>';return}
+ const g9=sys==='5'?g5to9(g):g;
+ const L=ADM.filter(a=>a.adm===adm&&(!mj||a.major===mj)&&(!gr||a.group===gr));
+ if(!L.length){$('d_out').innerHTML='<div class="card muted">조건에 맞는 입시 결과가 없습니다.</div>';return}
+ const rows=[];for(const a of L){const c=await calib(a.major,a.group);
+  let lv,cls;if(g9<=a.cut50){lv='적정';cls='b-ok'}else if(g9<=a.cut70){lv='소신';cls='b-info'}else if(g9<=a.cut70+RU){lv='상향';cls='b-warn'}else{lv='어려움';cls='b-bad'}
+  rows.push({a,lv,cls,gap:+(a.cut70-g9).toFixed(2),c})}
+ const ord={'적정':0,'소신':1,'상향':2,'어려움':3};rows.sort((x,y)=>ord[x.lv]-ord[y.lv]||x.gap-y.gap);
+ $('d_out').innerHTML=`<div class="card">
+ ${sys==='5'?`<div class="notice" style="margin-bottom:14px"><b>5등급제 ${g}등급 ≈ 9등급제 ${g9}등급</b>으로 바꿔 비교했습니다. 5등급제 입시는 2028학년도가 첫 시행이라 과거 자료가 없어 <b>오차가 큽니다. 참고용으로만 보세요.</b></div>`:''}
+ ${adm==='학생부종합'?'<div class="notice" style="margin-bottom:14px">학생부종합은 내신 외에 세특·활동 내용이 크게 작용합니다. 아래 결과는 내신 위치만 보여 주며, <a style="color:var(--ac);cursor:pointer" onclick="go(\'saeng\')">탐구 주제 추천</a>도 함께 참고하세요.</div>':''}
+ <table><tr><th>대학</th><th>모집단위</th><th>그룹</th><th>작년 50% 컷</th><th>작년 70% 컷</th><th>경쟁률</th><th>70% 컷 대비</th><th>진단</th><th>인증 합격생</th></tr>
+ ${rows.map(r=>`<tr><td>${esc(r.a.univ)}</td><td>${esc(r.a.unit)}</td><td>${esc(r.a.group)}</td><td>${r.a.cut50}</td><td>${r.a.cut70}</td><td>${r.a.comp??'-'}:1</td><td>${r.gap>=0?r.gap+' 등급 여유':Math.abs(r.gap)+' 등급 부족'}</td><td><span class="badge ${r.cls}">${r.lv}</span></td><td>${r.c?`중앙 ${r.c.median} (${r.c.n}건)`:'<span class="muted">자료 부족</span>'}</td></tr>`).join('')}</table>
+ <p class="muted" style="margin-top:12px">적정: 작년 50% 컷 이내 · 소신: 70% 컷 이내 · 상향: 70% 컷보다 0.5등급 이내로 낮음. 출처: ${[...new Set(L.map(a=>a.source))].map(esc).join(', ')} (${L[0].year}학년도). 올해 모집 인원과 전형 방법이 바뀌면 결과도 달라집니다.</p></div>`}
+loadAdm().then(kIn);renderStats();
+/* =====================================================================
+   성적 기록 저장 + 마이페이지
+   데모: 이 브라우저(localStorage)에 저장 · 실서비스: live.js가 GR을 서버 저장으로 교체
+   ===================================================================== */
+const EXAMS={mid:'중간고사',fin:'기말고사',sem:'학기 전체'};
+const termKey=r=>r.y*10+r.s*3+({mid:0,fin:1,sem:2}[r.e]);
+const termLabel=r=>`${r.y}학년 ${r.s}학기 ${EXAMS[r.e]}`;
+const termShort=r=>`${r.y}-${r.s} ${r.e==='mid'?'중간':r.e==='fin'?'기말':'학기'}`;
+window.GR={
+ live:false,
+ async list(){return LS.get('grades',[])},
+ async add(recs){const L=LS.get('grades',[]);recs.forEach(r=>L.push({...r,id:'g'+Date.now()+Math.random().toString(36).slice(2,6),created_at:new Date().toISOString()}));LS.set('grades',L)},
+ async del(id){LS.set('grades',LS.get('grades',[]).filter(r=>r.id!==id))},
+ async clear(){localStorage.removeItem('grades')},
+ async account(){const ses=LS.get('session',null),mine=LS.get('mine',null);
+  return{mode:'demo',email:null,since:null,identity:!!ses,record:mine?{cert:mine.cert,major:mine.major,created:mine.created}:null}},
+ async needLogin(){return false}
+};
+function termPicker(pre,exam='mid'){const yy=[1,2,3].map(y=>`<option value="${y}">${y}학년</option>`).join(''),ss=[1,2].map(x=>`<option value="${x}">${x}학기</option>`).join('');
+ return `<div><label>학년</label><select id="${pre}_y">${yy}</select></div><div><label>학기</label><select id="${pre}_s">${ss}</select></div>
+ <div><label>시험</label><select id="${pre}_e">${Object.entries(EXAMS).map(([k,v])=>`<option value="${k}"${k===exam?' selected':''}>${v}</option>`).join('')}</select></div>`}
+function readTerm(pre){return{y:+$(pre+'_y').value,s:+$(pre+'_s').value,e:$(pre+'_e').value}}
+function rememberTerm(pre){const t=readTerm(pre);LS.set('lastTerm',t)}
+function restoreTerm(pre){const t=LS.get('lastTerm',null);if(!t)return;$(pre+'_y').value=t.y;$(pre+'_s').value=t.s}
+
+/* 석차 → 등급 결과 저장 */
+const _rankCalc=rankCalc;
+rankCalc=function(){_rankCalc();
+ const sys=+$('r_sys').value,r=+$('r_rank').value,t=+$('r_total').value,tie=Math.max(1,+$('r_tie').value||1);
+ if(!r||!t||r>t){$('r_save').innerHTML='';return}
+ const pct=(r+(tie-1)/2)/t*100,g=CUT[sys].findIndex(c=>pct<=c)+1;
+ window._lastRank={sys,grade:g,pct:+pct.toFixed(2)};
+ $('r_save').innerHTML=`<div class="savebox"><h3>이 결과를 기록으로 저장</h3><p class="muted" style="margin:0">저장하면 마이페이지에서 학기별 변화를 볼 수 있습니다. 기록은 본인만 볼 수 있습니다.</p>
+ <div class="row">${termPicker('rs')}<div><label>과목</label><input id="rs_subj" placeholder="예: 수학"></div><div style="flex:0 0 auto"><button class="btn" onclick="saveRank()">저장</button></div></div><div id="rs_msg"></div></div>`;
+ restoreTerm('rs')};
+async function saveRank(){const subj=$('rs_subj').value.trim();if(!subj){$('rs_msg').innerHTML='<p class="badge b-bad" style="margin-top:12px">과목명을 입력하세요.</p>';return}
+ if(await GR.needLogin()){go('my');return}
+ const L=window._lastRank;rememberTerm('rs');
+ try{await GR.add([{kind:'subject',...readTerm('rs'),subj,grade:L.grade,sys:L.sys,pct:L.pct,units:null}]);
+  $('rs_msg').innerHTML=`<p class="done" style="margin:12px 0 0">저장했습니다. <a style="color:var(--accent);cursor:pointer;text-decoration:underline" onclick="go('my')">마이페이지에서 보기</a></p>`}catch(e){$('rs_msg').innerHTML=`<p class="badge b-bad" style="margin-top:12px">${esc(e.message)}</p>`}}
+
+/* 평균 등급 결과 저장 (과목별 등급 함께 저장 가능) */
+const _avgCalc=avgCalc;
+avgCalc=function(){_avgCalc();
+ const rows=[...$('g_rows').children].map(tr=>{const i=tr.querySelectorAll('input');return{subj:i[0].value.trim(),units:+i[1].value,grade:+i[2].value}}).filter(x=>x.units&&x.grade);
+ if(!rows.length){$('g_save').innerHTML='';return}
+ const su=rows.reduce((a,b)=>a+b.units,0),avg=+(rows.reduce((a,b)=>a+b.units*b.grade,0)/su).toFixed(2);
+ const maxG=Math.max(...rows.map(r=>r.grade));
+ window._lastAvg={rows,avg,su};
+ $('g_save').innerHTML=`<div class="savebox"><h3>이 학기 성적을 기록으로 저장</h3><p class="muted" style="margin:0">평균 ${avg}등급 · ${rows.length}과목 · 총 ${su}단위</p>
+ <div class="row">${termPicker('gs','sem')}<div><label>등급제</label><select id="gs_sys"><option value="5"${maxG<=5?' selected':''}>5등급제</option><option value="9"${maxG>5?' selected':''}>9등급제</option></select></div></div>
+ <label style="font-weight:400;color:var(--tx);letter-spacing:0"><input type="checkbox" id="gs_each" checked> 과목별 등급도 함께 저장</label>
+ <p style="margin:14px 0 0"><button class="btn" onclick="saveAvg()">저장</button></p><div id="gs_msg"></div></div>`;
+ restoreTerm('gs')};
+async function saveAvg(){const L=window._lastAvg,sys=+$('gs_sys').value,t=readTerm('gs');
+ if(L.rows.some(r=>r.grade>sys)){$('gs_msg').innerHTML=`<p class="badge b-bad" style="margin-top:12px">${sys}등급제보다 큰 등급이 있습니다. 등급제를 확인하세요.</p>`;return}
+ if(await GR.needLogin()){go('my');return}
+ rememberTerm('gs');
+ const recs=[{kind:'avg',...t,subj:'평균',grade:L.avg,sys,pct:null,units:L.su}];
+ if($('gs_each').checked)L.rows.forEach((r,i)=>recs.push({kind:'subject',...t,subj:r.subj||('과목 '+(i+1)),grade:r.grade,sys,pct:null,units:r.units}));
+ try{await GR.add(recs);$('gs_msg').innerHTML=`<p class="done" style="margin:12px 0 0">${recs.length}건을 저장했습니다. <a style="color:var(--accent);cursor:pointer;text-decoration:underline" onclick="go('my')">마이페이지에서 보기</a></p>`}catch(e){$('gs_msg').innerHTML=`<p class="badge b-bad" style="margin-top:12px">${esc(e.message)}</p>`}}
+
+/* 마이페이지 */
+let MY={recs:[],sys:null,cmp:''};
+const _go=go;go=function(t){_go(t);if(t==='my')renderMyPage()};
+async function renderMyPage(){
+ if(await GR.needLogin()){$('my_body').classList.add('hide');$('my_gate').innerHTML=GR.loginHTML();return}
+ $('my_gate').innerHTML='';$('my_body').classList.remove('hide');
+ try{MY.recs=await GR.list()}catch(e){MY.recs=[];$('m1').innerHTML=`<p class="badge b-bad">${esc(e.message)}</p>`;return}
+ const syss=[...new Set(MY.recs.map(r=>+r.sys))];
+ if(!MY.sys||!syss.includes(MY.sys)){const last=[...MY.recs].sort((a,b)=>termKey(b)-termKey(a))[0];MY.sys=last?+last.sys:5}
+ renderTrend();renderRecords();renderAccount()}
+function avgSeries(L){ // 학기 전체 평균이 있으면 그것, 없으면 해당 시험 과목 등급의 단순 평균
+ const by={};L.forEach(r=>{const k=termKey(r);(by[k]=by[k]||{t:r,avg:null,subs:[]});r.kind==='avg'?by[k].avg=+r.grade:by[k].subs.push(+r.grade)});
+ return Object.values(by).map(o=>({t:o.t,v:o.avg!=null?o.avg:(o.subs.length?+(o.subs.reduce((a,b)=>a+b,0)/o.subs.length).toFixed(2):null),est:o.avg==null})).filter(x=>x.v!=null).sort((a,b)=>termKey(a.t)-termKey(b.t))}
+function renderTrend(){
+ const L=MY.recs.filter(r=>+r.sys===MY.sys),subs=[...new Set(L.filter(r=>r.kind==='subject').map(r=>r.subj))];
+ const syss=[...new Set(MY.recs.map(r=>+r.sys))];
+ if(!MY.recs.length){$('m1').innerHTML=`<div class="card" style="text-align:center;padding:64px 24px"><h2 style="font-family:var(--serif);font-size:22px">아직 저장한 성적이 없습니다</h2><p class="muted">성적 계산기에서 등급을 계산한 뒤 '저장'을 누르면 여기에 학기별 변화가 그려집니다.</p><button class="btn" onclick="go('calc')">성적 계산하러 가기</button></div>`;return}
+ if(MY.cmp&&!subs.includes(MY.cmp))MY.cmp='';
+ const A=avgSeries(L),C=MY.cmp?L.filter(r=>r.kind==='subject'&&r.subj===MY.cmp).sort((a,b)=>termKey(a)-termKey(b)).map(r=>({t:r,v:+r.grade})):[];
+ const last=A[A.length-1],prev=A[A.length-2],best=A.length?Math.min(...A.map(a=>a.v)):null;
+ let diff='';if(last&&prev){const d=+(prev.v-last.v).toFixed(2);diff=d>0?`<span class="up">${d} 상승</span>`:d<0?`<span class="down">${Math.abs(d)} 하락</span>`:'변화 없음'}
+ $('m1').innerHTML=`
+ <div class="mstats">
+  <div><div class="l">최근 평균</div><div class="v">${last?last.v:'-'}<small>등급</small></div><div class="muted">${last?termLabel(last.t):''}</div></div>
+  <div><div class="l">직전 대비</div><div class="v" style="font-size:22px;padding-top:8px">${diff||'-'}</div><div class="muted">${prev?termShort(prev.t)+' → '+termShort(last.t):'기록이 2개 이상 필요'}</div></div>
+  <div><div class="l">최고 평균</div><div class="v">${best??'-'}<small>등급</small></div><div class="muted">${MY.sys}등급제 기준</div></div>
+  <div><div class="l">저장한 기록</div><div class="v">${L.length}<small>건</small></div><div class="muted">${A.length}개 시험 · ${subs.length}과목</div></div>
+ </div>
+ <div class="chartwrap">
+  <div class="chartbar">
+   ${syss.length>1?`<div><label>등급제</label><select id="my_sys">${syss.sort().map(x=>`<option value="${x}"${x===MY.sys?' selected':''}>${x}등급제</option>`).join('')}</select></div>`:''}
+   <div><label>과목 비교</label><select id="my_cmp"><option value="">선택 안 함</option>${subs.map(x=>`<option${x===MY.cmp?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
+   <div class="legend"><span><i style="background:var(--accent)"></i>평균 등급</span>${MY.cmp?`<span><i style="background:#111"></i>${esc(MY.cmp)}</span>`:''}</div>
+  </div>
+  ${chartSVG(A,C,MY.sys)}
+  <p class="muted" style="margin:10px 0 0">위로 갈수록 좋은 등급입니다. ${A.some(a=>a.est)?'점선 표시 지점은 학기 전체 평균이 없어 저장된 과목 등급의 단순 평균으로 계산했습니다.':''}</p>
+ </div>`;
+ if($('my_sys'))$('my_sys').onchange=e=>{MY.sys=+e.target.value;MY.cmp='';renderTrend();renderRecords()};
+ $('my_cmp').onchange=e=>{MY.cmp=e.target.value;renderTrend()}}
+function chartSVG(A,C,sys){
+ const keys=[...new Set([...A,...C].map(p=>termKey(p.t)))].sort((a,b)=>a-b);
+ if(!keys.length)return '<p class="muted">표시할 기록이 없습니다.</p>';
+ const lab={};[...A,...C].forEach(p=>lab[termKey(p.t)]=termShort(p.t));
+ const W=860,H=300,l=44,r=20,t=18,b=42,iw=W-l-r,ih=H-t-b;
+ const x=k=>keys.length===1?l+iw/2:l+keys.indexOf(k)*(iw/(keys.length-1)),y=v=>t+(v-1)/(sys-1)*ih;
+ let g='';for(let i=1;i<=sys;i++)g+=`<line x1="${l}" x2="${W-r}" y1="${y(i)}" y2="${y(i)}" stroke="#ececea"/><text x="${l-12}" y="${y(i)+4}" text-anchor="end">${i}</text>`;
+ keys.forEach(k=>g+=`<text x="${x(k)}" y="${H-14}" text-anchor="middle">${lab[k]}</text>`);
+ const line=(P,col,w)=>P.length?`<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" points="${P.map(p=>x(termKey(p.t))+','+y(p.v)).join(' ')}"/>`+P.map(p=>`<g><circle cx="${x(termKey(p.t))}" cy="${y(p.v)}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2" ${p.est?'stroke-dasharray="2 2"':''}/><text x="${x(termKey(p.t))}" y="${y(p.v)-11}" text-anchor="middle" style="fill:${col};font-weight:600">${p.v}</text></g>`).join(''):'';
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="학기별 평균 등급 추이">${g}${line(C,'#111',1.5)}${line(A,'#34557a',2.5)}</svg>`}
+function renderRecords(){
+ const L=[...MY.recs].sort((a,b)=>termKey(b)-termKey(a)||(a.kind==='avg'?-1:1));
+ $('m2').innerHTML=L.length?`<div class="card" style="padding:0;border:0;background:none">
+ <table><thead><tr><th>시험</th><th>과목</th><th>등급</th><th>등급제</th><th>상위 비율</th><th>단위수</th><th>저장일</th><th></th></tr></thead><tbody>
+ ${L.map(r=>`<tr><td>${termLabel(r)}</td><td>${r.kind==='avg'?'<b>평균</b>':esc(r.subj)}</td><td><b>${r.grade}</b></td><td>${r.sys}등급제</td><td>${r.pct!=null?r.pct+'%':'-'}</td><td>${r.units??'-'}</td><td class="muted">${String(r.created_at||'').slice(0,10)}</td><td style="text-align:right"><button class="btn ghost sm" onclick="delGrade('${r.id}')">삭제</button></td></tr>`).join('')}
+ </tbody></table></div>
+ <p style="margin-top:20px"><button class="btn ghost sm" onclick="exportGrades()">CSV로 내보내기</button> <button class="btn red sm" onclick="clearGrades()">성적 기록 전체 삭제</button></p>`
+ :'<p class="muted">저장한 성적 기록이 없습니다.</p>'}
+async function delGrade(id){if(!confirm('이 기록을 삭제할까요?'))return;await GR.del(id);renderMyPage()}
+async function clearGrades(){if(!confirm('저장한 성적 기록을 모두 삭제할까요? 되돌릴 수 없습니다.'))return;await GR.clear();renderMyPage()}
+function exportGrades(){const h=['학년','학기','시험','과목','등급','등급제','상위비율','단위수','저장일'];
+ const rows=[...MY.recs].sort((a,b)=>termKey(a)-termKey(b)).map(r=>[r.y,r.s,EXAMS[r.e],r.kind==='avg'?'평균':r.subj,r.grade,r.sys,r.pct??'',r.units??'',String(r.created_at||'').slice(0,10)]);
+ const csv='\ufeff'+[h,...rows].map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='내_성적기록.csv';a.click()}
+async function renderAccount(){
+ const A=await GR.account();
+ const certTxt={verified:'합격 인증',review:'인증 검토 중',none:'미인증',rejected:'인증 반려',fraud:'인증 취소 (위조 확정)'};
+ $('m3').innerHTML=`
+ <div class="mysec"><h2>계정</h2><div class="kv">
+  <div>이용 방식</div><div>${A.mode==='demo'?'로그인 없이 사용 중 · 기록은 <b>이 브라우저에만</b> 저장됩니다':'회원'}</div>
+  <div>이메일</div><div>${A.email?esc(A.email):'-'}</div>
+  <div>가입일</div><div>${A.since?A.since.slice(0,10):'-'}</div>
+  <div>휴대폰 본인인증</div><div>${A.identity?'<span class="badge b-ok">완료</span> <span class="muted">실명·전화번호는 저장하지 않습니다</span>':'<span class="badge b-warn">미완료</span> <span class="muted">합격생 자료를 올릴 때만 필요합니다</span>'}</div>
+ </div></div>
+ <div class="mysec"><h2>합격생 자료</h2><div class="kv">
+  <div>등록 상태</div><div>${A.record?`${esc(A.record.major)} · <span class="badge ${A.record.cert==='verified'?'b-ok':A.record.cert==='fraud'||A.record.cert==='rejected'?'b-bad':'b-warn'}">${certTxt[A.record.cert]||'미인증'}</span> <span class="muted">${A.record.created?String(A.record.created).slice(0,10)+' 등록':''}</span>`:'<span class="muted">등록한 자료 없음</span>'}</div>
+  <div>관리</div><div><a style="color:var(--accent);cursor:pointer;text-decoration:underline" onclick="go('saeng');document.querySelector('[data-s=s4]').click()">내 자료함 열기</a></div>
+ </div></div>
+ <div class="mysec"><h2>저장된 정보</h2><div class="kv">
+  <div>성적 기록</div><div>${MY.recs.length}건 <span class="muted">· 본인만 볼 수 있고, 통계나 추천에는 쓰이지 않습니다</span></div>
+  <div>내보내기</div><div><button class="btn ghost sm" onclick="exportGrades()">성적 기록 CSV 내보내기</button></div>
+  <div>개인정보처리방침</div><div><a style="color:var(--accent);cursor:pointer;text-decoration:underline" onclick="showPolicy('privacy')">전문 보기</a></div>
+ </div></div>
+ ${A.mode==='live'?`<div class="mysec"><h2>계정 관리</h2><p class="muted">로그아웃하거나, 탈퇴하면 성적 기록·합격생 자료·본인인증 정보가 모두 즉시 삭제됩니다.</p><p><button class="btn ghost sm" onclick="GR.logout()">로그아웃</button> <button class="btn red sm" onclick="GR.withdraw()">회원 탈퇴</button></p></div>`
+ :`<div class="mysec"><h2>데이터 관리</h2><p class="muted">브라우저 기록을 지우면 저장한 성적도 사라집니다. 회원 기능이 열리면 계정에 안전하게 보관할 수 있습니다.</p><p><button class="btn red sm" onclick="clearGrades()">이 브라우저의 성적 기록 삭제</button></p></div>`}`}
+
+/* ---------- 진로·진학 ---------- */
+const kA=x=>x==null?[]:Array.isArray(x)?x:[x],
+kF=x=>kA(x).flatMap(o=>o&&o.content?kA(o.content):[o]),
+kT=s=>String(s??'').replace(/<[^>]+>/g,'').trim(),
+kH=u=>!u?'':/^https?:\/\//i.test(u)?u:/^[\w.-]+\.[a-z]{2,}/i.test(u)?'http://'+u:'',
+kQ=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null)).toString(),
+kL='<p class="muted">불러오는 중…</p>',
+kE=m=>`<p class="badge b-bad">${esc(m)}</p>`,
+kD=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)},
+kB=()=>LS.get('uCmp',[]),
+kS=s=>({n:kT(s.schoolName),c:kT(s.campusName),r:kT(s.region),a:kT(s.adres),e:kT(s.estType)||'-',t:kT(s.schoolType)||kT(s.schoolGubun),l:kT(s.link)}),
+kLk=(u,t)=>kH(u)?`<a href="${esc(kH(u))}" target="_blank" rel="noopener">${t}</a>`:t;
+const kOk=()=>!!(window.CONFIG||{}).supabaseUrl;
+async function kJ(u,o={}){const C=window.CONFIG||{},r=await fetch(C.supabaseUrl+'/functions/v1/'+PF,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({u,m:o.method||'GET',b:o.body?JSON.parse(o.body):null})}),j=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok||j.error)throw Error(j.error||'HTTP '+r.status);return j}
+const kC=o=>kJ(CB+'?'+kQ({svcType:'api',contentType:'json',...o})).then(d=>kA(d.dataSearch&&d.dataSearch.content));
+async function kBk(o){const d=await kJ(LB+o.p+'?'+kQ({format:'json',pageNo:1,pageSize:BP,...o.q}));return kA(d.response&&d.response.docs).map(x=>x.doc||x)}
+function kK(_,i){if(kOk())return 0;$(i).innerHTML=kE('config.js에 Supabase 정보를 입력하세요.');return 1}
+const kBt=L=>L.length?`<div style="overflow-x:auto"><table><tr><th>순위</th><th>도서명</th><th>저자명</th><th>출판사</th><th>출판년도</th><th>ISBN</th><th>대출횟수</th></tr>${L.map((b,i)=>`<tr><td>${esc(b.ranking||i+1)}</td><td>${esc(b.bookname??'')}</td><td>${esc(b.authors??'')}</td><td>${esc(b.publisher??'')}</td><td>${esc(b.publication_year??'')}</td><td>${esc(b.isbn13??'')}</td><td>${b.loan_count!=null?esc(b.loan_count):'-'}</td></tr>`).join('')}</table></div>`:'<p class="muted">도서 없음</p>';
+
+Object.keys(SG).forEach(k=>$('k_sg').add(new Option(k,SG[k])));
+$('k_rm').innerHTML=Object.keys(RM).map(k=>`<label><input type="checkbox" value="${esc(k)}">${esc(k)}</label>`).join('');
+Object.keys(RM).forEach(k=>$('k_rs').add(new Option(k)));
+Object.keys(BM).forEach(k=>$('k_bf').add(new Option(k)));
+TS.forEach((t,i)=>$('k_ts').add(new Option(t.n,i)));
+function kIn(){[...new Set(ADM.map(a=>a.group))].forEach(x=>$('k_gg').add(new Option(x)));[...new Set(ADM.map(a=>a.major))].forEach(x=>$('k_gm').add(new Option(x)));kU()}
+
+async function mRec(){if(kK(0,'k_mo'))return;
+ const s=$('k_sg').value,k=$('k_kw').value.trim(),c=[...$('k_rm').querySelectorAll('input:checked')].map(i=>i.value),t=[...new Set([k,...c.flatMap(x=>RM[x])].filter(Boolean))];
+ $('k_mo').innerHTML=kL;$('k_md').classList.add('hide');
+ try{const R=await Promise.all((t.length?t:['']).map(w=>kC({svcCode:'MAJOR',gubun:'univ_list',subject:s,searchTitle:w,perPage:PP,thisPage:1}).then(L=>L.map(x=>({...x,w}))).catch(()=>[])));
+  const M={};R.flat().forEach(x=>{const o=M[x.majorSeq]||(M[x.majorSeq]={...x,h:new Set()});x.w&&o.h.add(x.w)});
+  const L=Object.values(M).sort((a,b)=>b.h.size-a.h.size).slice(0,PP);
+  $('k_mo').innerHTML=L.length?`<div style="overflow-x:auto"><table><tr><th>학과</th><th>계열</th><th>세부 학과</th><th>일치</th></tr>${L.map(x=>`<tr><td><a class="kl" onclick="mView('${esc(x.majorSeq)}')">${esc(kT(x.mClass))}</a></td><td>${esc(kT(x.lClass))}</td><td class="muted">${esc(kT(x.facilName).slice(0,60))}</td><td>${[...x.h].map(w=>`<span class="badge b-info">${esc(w)}</span>`).join(' ')}</td></tr>`).join('')}</table></div>`:'<p class="muted">결과 없음</p>'}
+ catch(e){$('k_mo').innerHTML=kE(e.message)}}
+
+let kM=[],kR=[];
+async function mView(q){const o=$('k_md');o.classList.remove('hide');o.innerHTML=kL;o.scrollIntoView({behavior:'smooth'});
+ try{const d=(await kC({svcCode:'MAJOR_VIEW',gubun:'univ_list',majorSeq:q}))[0];if(!d)throw Error('상세 정보 없음');
+  kM=kF(d.university).map(u=>({n:kT(u.schoolName),c:kT(u.campus_nm),r:kT(u.area),l:kT(u.schoolURL),m:kT(u.majorName)}));
+  const g=[...new Set(kM.map(u=>u.r))].filter(Boolean).sort(),li=(a,f)=>a.length?`<ul>${a.map(f).join('')}</ul>`:'<p class="muted">-</p>',v=x=>esc(kT(x))||'-';
+  o.innerHTML=`<h2>${v(d.major)}</h2><p>${v(d.summary)}</p>
+  <div class="kv"><div>취업률</div><div>${v(d.employment)}</div><div>졸업 후 임금</div><div>${v(d.salary)}</div><div>흥미·적성</div><div>${v(d.interest)}</div><div>학과 특성</div><div>${v(d.property)}</div><div>관련 직업</div><div>${v(d.job)}</div><div>관련 자격</div><div>${v(d.qualifications)}</div></div>
+  <h3>관련 고교 선택 과목 (2022 개정)</h3>${li(kF(d.relate_subject_2022),x=>`<li><b>${v(x.subject_name)}</b> ${v(x.subject_description)}</li>`)}
+  <h3>진로 탐색 활동</h3>${li(kF(d.career_act),x=>`<li><b>${v(x.act_name)}</b> ${v(x.act_description)}</li>`)}
+  <h3>졸업 후 진출 분야</h3>${li(kF(d.enter_field),x=>`<li><b>${v(x.gradeuate)}</b> ${v(x.description)}</li>`)}
+  <h3>개설 대학 (${kM.length}곳)</h3>
+  <div class="row"><div><label>지역</label><select id="k_mr" onchange="mUl()"><option value="">전체</option>${g.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div></div>
+  <div id="k_ml" style="max-height:420px;overflow:auto;margin-top:12px"></div>
+  <p><button class="btn" onclick="mAdd()">선택 대학 비교 (최대 ${UL}곳)</button></p>`;mUl()}
+ catch(e){o.innerHTML=kE(e.message)}}
+function mUl(){const r=$('k_mr').value;$('k_ml').innerHTML=`<table><tr><th></th><th>대학</th><th>캠퍼스</th><th>지역</th><th>학과명</th></tr>${kM.map((u,i)=>!r||u.r===r?`<tr><td><input type="checkbox" value="${i}"></td><td>${kLk(u.l,esc(u.n))}</td><td>${esc(u.c)}</td><td>${esc(u.r)}</td><td>${esc(u.m)}</td></tr>`:'').join('')}</table>`}
+function mAdd(){const s=[...$('k_ml').querySelectorAll('input:checked')].map(i=>kM[i.value]);if(!s.length)return alert('대학을 선택하세요.');let n=0;s.forEach(u=>n+=uAdd(u));if(n<s.length)alert(`중복 또는 최대 ${UL}곳 초과로 ${s.length-n}곳 제외`);document.querySelector('[data-s=k2]').click()}
+
+function uAdd(u){const b=kB();if(!u.n||b.some(x=>x.n===u.n&&x.c===u.c)||b.length>=UL)return 0;b.push({...u});LS.set('uCmp',b);uFill(u);kU();return 1}
+function uDel(i){const b=kB();b.splice(i,1);LS.set('uCmp',b);kU()}
+async function uFill(u){if(u.e||!kOk())return;try{const L=await kC({svcCode:'SCHOOL',gubun:'univ_list',searchSchulNm:u.n,perPage:20}),s=L.find(x=>kT(x.schoolName)===u.n&&kT(x.campusName)===u.c)||L.find(x=>kT(x.schoolName)===u.n);if(!s)return;
+ const b=kB(),o=b.find(x=>x.n===u.n&&x.c===u.c);if(!o)return;Object.assign(o,{...kS(s),c:o.c||kT(s.campusName),r:o.r||kT(s.region),l:o.l||kT(s.link),m:o.m});LS.set('uCmp',b);kU()}catch(e){}}
+async function uSrch(){if(kK(0,'k_us'))return;const q=$('k_un').value.trim();if(!q)return;$('k_us').innerHTML=kL;
+ try{kR=(await kC({svcCode:'SCHOOL',gubun:'univ_list',searchSchulNm:q,perPage:PP})).map(kS);
+  $('k_us').innerHTML=kR.length?`<table><tr><th>대학</th><th>캠퍼스</th><th>지역</th><th>유형</th><th></th></tr>${kR.map((u,i)=>`<tr><td>${esc(u.n)}</td><td>${esc(u.c)}</td><td>${esc(u.r)}</td><td>${esc(u.t)}</td><td><button class="btn ghost sm" onclick="uAdd(kR[${i}])||alert('이미 담았거나 최대 ${UL}곳')">담기</button></td></tr>`).join('')}</table>`:'<p class="muted">결과 없음</p>'}
+ catch(e){$('k_us').innerHTML=kE(e.message)}}
+function kU(){const b=kB();if(!b.length){$('k_uc').innerHTML='<p class="muted">학과 추천의 개설 대학이나 위 검색에서 대학을 담으세요.</p>';return}
+ const ad=u=>{const L=ADM.filter(a=>{const x=String(a.univ||'');return x&&(x.includes(u.n)||u.n.includes(x))});return L.length?`${Math.min(...L.map(a=>a.cut70))} ~ ${Math.max(...L.map(a=>a.cut70))} (${L.length}건)`:'-'},
+ R=[['캠퍼스',u=>esc(u.c||'-')],['지역',u=>esc(u.r||'-')],['설립',u=>esc(u.e||'-')],['유형',u=>esc(u.t||'-')],['주소',u=>esc(u.a||'-')],['학과',u=>esc(u.m||'-')],['70% 컷 범위',ad],['홈페이지',u=>kLk(u.l,'바로가기')||'-'],['',(u,i)=>`<button class="btn red sm" onclick="uDel(${i})">빼기</button>`]];
+ $('k_uc').innerHTML=`<div style="overflow-x:auto"><table><tr><th>항목</th>${b.map(u=>`<th>${esc(u.n)}</th>`).join('')}</tr>${R.map(([h,f])=>`<tr><td class="muted">${h}</td>${b.map((u,i)=>`<td>${f(u,i)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+kU();
+
+function iRun(){const g=+$('k_g').value,s=$('k_gs').value,ad=$('k_ga').value,m=$('k_gm').value,gr=$('k_gg').value,o=$('k_go');
+ if(!g||g<1||g>(s==='5'?5:9)){o.innerHTML=kE('등급을 올바르게 입력하세요.');return}
+ const g9=s==='5'?g5to9(g):g,L=ADM.filter(a=>(!ad||a.adm===ad)&&(!m||a.major===m)&&(!gr||a.group===gr)&&Math.abs(a.cut70-g9)<=RG).map(a=>{const[l,c]=g9<=a.cut50?['적정','b-ok']:g9<=a.cut70?['소신','b-info']:g9<=a.cut70+RU?['상향','b-warn']:['어려움','b-bad'];return{a,l,c}}).sort((x,y)=>x.a.cut70-y.a.cut70);
+ o.innerHTML=L.length?`${s==='5'?`<div class="notice" style="margin-bottom:14px">5등급제 ${g}등급 ≈ 9등급제 ${g9}등급 환산 비교. 참고용.</div>`:''}<p class="muted">${g9}등급 기준 · 70% 컷 ±${RG}등급 · ${L.length}건</p><div style="overflow-x:auto"><table><tr><th>대학</th><th>모집단위</th><th>계열</th><th>그룹</th><th>전형</th><th>50% 컷</th><th>70% 컷</th><th>경쟁률</th><th>판정</th></tr>${L.map(({a,l,c})=>`<tr><td>${esc(a.univ)}</td><td>${esc(a.unit)}</td><td>${esc(a.major)}</td><td>${esc(a.group)}</td><td>${esc(a.adm)}</td><td>${a.cut50}</td><td>${a.cut70}</td><td>${a.comp!=null?a.comp+':1':'-'}</td><td><span class="badge ${c}">${l}</span></td></tr>`).join('')}</table></div><p class="muted" style="margin-top:12px">출처: ${[...new Set(L.map(x=>x.a.source))].map(esc).join(', ')}</p>`:'<p class="muted">범위 내 입결 없음</p>'}
+
+async function bRun(){const o=$('k_bo');if(kK(0,'k_bo'))return;const f=BM[$('k_bf').value],k=$('k_bk').value.trim();o.innerHTML=kL;
+ try{o.innerHTML=kBt($('k_bt').value==='p'?await kBk({p:'loanItemSrch',q:{startDt:kD(BD),endDt:kD(1),age:BA,...(f[1]?{dtl_kdc:f[1]}:{kdc:f[0]})}}):(await kBk({p:'srchBooks',q:{keyword:k||f[2],sort:BS,order:'desc'}})).sort((a,b)=>(+b.loan_count||0)-(+a.loan_count||0)))}
+ catch(e){o.innerHTML=kE(e.message)}}
+
+let kZ=null;
+async function tLd(){if(kK(0,'k_tq'))return;const o=$('k_tq'),t=TS[$('k_ts').value];o.innerHTML=kL;$('k_to').innerHTML='';
+ try{const d=await kJ(CT+'questions?'+kQ({q:t.q}));if(d.SUCC_YN!=='Y')throw Error(d.ERROR_REASON||'문항 오류');
+  kZ={t,s:Date.now(),Q:kA(d.RESULT)};
+  o.innerHTML=`<div class="qz">${kZ.Q.map((x,i)=>`<div class="q"><b>${esc(x.qitemNo)}. ${esc(x.question)}</b>${x.tip1Desc?`<div class="muted">${esc(x.tip1Desc)}${x.tip2Desc?' / '+esc(x.tip2Desc):''}</div>`:''}<div class="o">${Array.from({length:10},(_,j)=>{const n=String(j+1).padStart(2,'0'),a=x['answer'+n];return a?`<label><input type="radio" name="kq${i}" value="${esc(x['answerScore'+n])}">${esc(a)}</label>`:''}).join('')}</div></div>`).join('')}</div><p style="margin-top:20px"><button class="btn" onclick="tSb()">결과 보기</button></p>`}
+ catch(e){o.innerHTML=kE(e.message)}}
+async function tSb(){const o=$('k_to'),a=kZ.Q.map((x,i)=>{const r=document.querySelector(`input[name=kq${i}]:checked`);return r?`${x.qitemNo}=${r.value}`:null}),n=a.indexOf(null);
+ if(n>=0){o.innerHTML=kE(`${kZ.Q[n].qitemNo}번 문항 미응답`);document.getElementsByName('kq'+n)[0].scrollIntoView({block:'center'});return}
+ o.innerHTML=kL;
+ try{const d=await kJ(CT+'report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qestrnSeq:String(kZ.t.q),trgetSe:kZ.t.t,gender:$('k_tg').value,school:$('k_tc').value.trim(),grade:$('k_ty').value,startDtm:kZ.s,answers:a.join(' ')})});
+  if(d.SUCC_YN!=='Y')throw Error(d.ERROR_REASON||'결과 오류');const u=d.RESULT&&d.RESULT.url;
+  LS.set('kTest',[{n:kZ.t.n,u,d:new Date().toISOString().slice(0,10)},...LS.get('kTest',[])].slice(0,10));
+  o.innerHTML=`<div class="notice" style="margin-top:16px">검사 완료. ${kLk(u,'결과 보고서 열기')}</div>`;tHs()}
+ catch(e){o.innerHTML=kE(e.message)}}
+function tHs(){const L=LS.get('kTest',[]);$('k_th').innerHTML=L.length?`<h3>최근 검사</h3><ul>${L.map(x=>`<li>${esc(x.d)} · ${esc(x.n)} · ${kLk(x.u,'보고서')}</li>`).join('')}</ul>`:''}
+tHs();
+
+async function rRun(){if(kK(0,'k_ro'))return;const o=$('k_ro'),j=$('k_rj').value.trim(),m=$('k_rd').value.trim(),s0=$('k_rs').value;
+ if(!j&&!m){o.innerHTML=kE('희망 직업이나 학과를 입력하세요.');return}o.innerHTML=kL;
+ try{const[J,M,B]=await Promise.all([
+   j?kJ(CJ+'jobs.json?'+kQ({searchJobNm:j})).then(d=>kA(d.jobs)[0]).then(x=>x?kJ(CJ+'job.json?'+kQ({seq:x.job_cd})):null).catch(()=>null):null,
+   m?kC({svcCode:'MAJOR',gubun:'univ_list',searchTitle:m,perPage:1}).then(L=>L[0]?kC({svcCode:'MAJOR_VIEW',gubun:'univ_list',majorSeq:L[0].majorSeq}):[]).then(L=>L[0]||null).catch(()=>null):null,
+   kOk()?kBk({p:'srchBooks',q:{keyword:j||m,sort:BS,order:'desc',pageSize:3}}).catch(()=>[]):[]]);
+  const jn=J&&J.baseInfo?kT(J.baseInfo.job_nm)||j:j,mn=M?kT(M.major):m,
+  ac=[...kA(J&&J.researchList).map(x=>kT(x.research)),...kF(M&&M.career_act).map(x=>[kT(x.act_name),kT(x.act_description)].filter(Boolean).join(' — '))].filter(Boolean),
+  sb=[...new Set([s0,...kF(M&&M.relate_subject_2022).flatMap(x=>kT(x.subject_description).split(/[,\/]/).map(v=>v.replace(/.*:/,'').replace(/\s*등$/,'').trim()))].filter(v=>v&&v.length<15))].slice(0,6),
+  ab=kA(J&&J.abilityList).map(x=>kT(x.ability_name)).filter(Boolean),
+  dp=kA(J&&J.departList).map(x=>kT(x.depart_name)).filter(Boolean),
+  bk=kA(B).map(b=>kT(b.bookname).split(/[:=]/)[0].trim()).filter(Boolean),
+  v={j:jn,m:mn||dp[0]||'',a:ab[0]||'',b:bk[0]?`『${bk[0]}』`:''},
+  tp=[...new Set((sb.length?sb.slice(0,3):['']).flatMap(s=>TP.map(t=>t.replace(/\{(\w)\}/g,(_,c)=>(c==='s'?s:v[c])||'\0'))).filter(t=>!t.includes('\0')))].slice(0,TN);
+  o.innerHTML=`<div class="card" style="background:var(--soft)"><h3>${esc(jn||mn)} 추천 탐구 주제</h3>${tp.length?`<ol>${tp.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:'<p class="muted">주제 생성 정보 부족. 직업·학과명을 바꿔 보세요.</p>'}
+  ${ac.length?`<h3>커리어넷 진로 탐색 활동</h3><ul>${ac.slice(0,8).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  ${sb.length?`<h3>연계 과목</h3><p>${sb.map(t=>`<span class="badge b-info">${esc(t)}</span>`).join(' ')}</p>`:''}
+  ${dp.length?`<h3>관련 학과</h3><p class="muted">${dp.slice(0,10).map(esc).join(', ')}</p>`:''}
+  ${kA(B).length?`<h3>연계 도서</h3>${kBt(kA(B))}`:''}
+  <p class="muted">활동의 출발점용 제안. 생기부 문장 대필 아님.</p></div>`}
+ catch(e){o.innerHTML=kE(e.message)}}
+
+</script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
