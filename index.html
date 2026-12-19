@@ -9,6 +9,8 @@ CJ='https://www.career.go.kr/cnet/front/openapi/',//커리어넷 직업백과·�
 CT='https://www.career.go.kr/inspct/openapi/test/',//커리어넷 진로심리검사
 LB='https://data4library.kr/api/',//도서관 정보나루
 AU='data/admissions.json',//입결 데이터 경로
+LU='data/links.json',//대학어디가 원문 링크
+SU='data/subjects.json',//대학별 핵심·권장 과목
 PP=30,//학과·대학 목록 수
 BP=10,//도서 목록 수
 BA='14',//도서 대상 연령 (0 영유아, 6 유아, 8 초등, 14 청소년, 20~60 성인)
@@ -447,7 +449,7 @@ mark.k-warn{background:var(--warn-soft);color:var(--warn);border-bottom:2px soli
 <!-- ========== 진로·진학 ========== -->
 <section class="tab" id="career">
  <div class="pagehead"><h1>진로·진학</h1><p class="lead">학과 추천, 대학 비교, 등급별 입결, 도서, 적성 검사.</p></div>
- <div class="subnav" data-g="career"><button data-s="k1" class="on">학과 추천</button><button data-s="k2">대학 비교</button><button data-s="k3">등급별 입결</button><button data-s="k4">도서 추천</button><button data-s="k5">적성 검사</button></div>
+ <div class="subnav" data-g="career"><button data-s="k1" class="on">학과 추천</button><button data-s="k2">대학 비교</button><button data-s="k3">등급별 입결</button><button data-s="k6">권장 과목</button><button data-s="k4">도서 추천</button><button data-s="k5">적성 검사</button></div>
 
  <div class="sub on" id="k1"><div class="card">
   <h2>관심사로 학과 추천</h2>
@@ -483,12 +485,24 @@ mark.k-warn{background:var(--warn-soft);color:var(--warn);border-bottom:2px soli
   <p class="muted">등급 없이 대학·학과만 입력하면 해당 입결 전체를 보여줍니다. 판정 기준: 적정은 50% 컷 이내, 소신은 70% 컷 이내, 상향은 70% 컷보다 0.5등급 이내로 낮은 경우입니다. 5등급제 입력은 9등급제로 근사 환산해 비교하므로 오차가 큽니다. 올해 모집 인원과 전형 방법이 바뀌면 결과도 달라집니다.</p>
  </div></div>
 
+ <div class="sub" id="k6"><div class="card">
+  <h2>대학별 핵심·권장 과목</h2>
+  <div id="k_ssrc"></div>
+  <div class="row">
+   <div><label>대학</label><select id="k_su"><option value="">전체</option></select></div>
+   <div><label>학과 검색</label><input id="k_sq" placeholder="예: 간호, 컴퓨터, 경영"></div>
+  </div>
+  <p><button class="btn" onclick="sbRun()">과목 보기</button></p>
+  <div id="k_so"></div>
+  <p class="muted">핵심과목은 학과 공부에 필수적으로 이수를 권장하는 과목, 권장과목은 이수를 권장하는 과목입니다. 대학 발표 자료를 정리한 참고용이며 해마다 바뀔 수 있으니 지원 전 대학 원문을 확인하세요. 학과별 일반 기준은 "학과 추천"에서 학과를 누르면 나오는 관련 고교 선택 과목을 참고하세요.</p>
+ </div></div>
+
  <div class="sub" id="k4"><div class="card">
   <h2>진로에 따른 도서 추천</h2>
   <div class="row">
    <div><label>진로 분야</label><select id="k_bf"></select></div>
-   <div><label>방식</label><select id="k_bt"><option value="p">인기대출 순위</option><option value="k">키워드 검색</option></select></div>
-   <div><label>키워드 (키워드 검색 시)</label><input id="k_bk" placeholder="비우면 분야 기본 키워드"></div>
+   <div><label>방식</label><select id="k_bt"><option value="p">인기대출 순위 (청소년)</option><option value="k">키워드 검색</option></select></div>
+   <div><label>키워드</label><input id="k_bk" placeholder="입력하면 키워드 검색 (예: 인공지능 윤리)"></div>
   </div>
   <p><button class="btn" onclick="bRun()">도서 추천</button></p>
   <div id="k_bo"></div>
@@ -628,7 +642,7 @@ async function renderGoals(){const o=$('m4');if(!o)return;let G;
  if(g9==null)me='<div class="notice" style="margin-bottom:16px">저장한 성적이 없어 판정은 표시하지 않습니다. 성적 계산기에서 평균을 저장하면 내 위치가 나타납니다.</div>';
  o.innerHTML=`${me}<div style="overflow-x:auto"><table><tr><th>대학</th><th>모집단위</th><th>전형</th><th>50% 컷</th><th>70% 컷</th><th>70% 컷 대비</th><th>판정</th><th></th></tr>
  ${G.map((a,i)=>{const gap=g9==null?null:+(a.cut70-g9).toFixed(2),[l,c]=g9==null?['-','b-info']:jd(g9,a);
-  return `<tr><td>${esc(a.univ)}${a.sample?' <span class="badge b-warn">예시</span>':''}</td><td>${esc(a.unit)}</td><td>${esc(a.adm)}</td><td>${a.cut50}</td><td>${a.cut70}</td><td>${gap==null?'-':gap>=0?gap+' 등급 여유':Math.abs(gap)+' 등급 부족'}</td><td><span class="badge ${c}">${l}</span></td><td style="text-align:right"><button class="btn red sm" onclick="gDel('${esc(String(a.id))}')">빼기</button></td></tr>`}).join('')}</table></div>
+  return `<tr><td>${esc(a.univ)}${a.sample?' <span class="badge b-warn">예시</span>':''}<br>${aLk(a)}</td><td>${esc(a.unit)}${sbFind(a.univ,a.unit).length?`<br><small class="muted">${esc(sbFind(a.univ,a.unit).map(x=>x.core||x.area||x.rec).filter(Boolean)[0]||'')}</small>`:''}</td><td>${esc(a.adm)}</td><td>${a.cut50}</td><td>${a.cut70}</td><td>${gap==null?'-':gap>=0?gap+' 등급 여유':Math.abs(gap)+' 등급 부족'}</td><td><span class="badge ${c}">${l}</span></td><td style="text-align:right"><button class="btn red sm" onclick="gDel('${esc(String(a.id))}')">빼기</button></td></tr>`}).join('')}</table></div>
  <p class="muted" style="margin-top:12px">${G.length}/${GL}곳 · ${[...new Set(G.map(a=>a.year))].join(', ')}학년도 공개 입결 기준 · 목표 대학은 ${GR.live?'내 계정에 저장됩니다':'이 브라우저에만 저장됩니다'}. 올해 모집 인원과 전형 방법이 바뀌면 결과도 달라집니다.</p>`}
 
 /* ---------- 생기부 문장 점검 (규칙 기반, 브라우저에서만 처리) ---------- */
@@ -722,7 +736,9 @@ async function loadAdm(){try{const j=await (await fetch(AU)).json();
  // 5등급 → 9등급 근사 (누적비율 중간값 기준, 참고용)
 function interp(x,X,Y){if(x<=X[0])return Y[0];for(let i=1;i<X.length;i++)if(x<=X[i])return Y[i-1]+(Y[i]-Y[i-1])*(x-X[i-1])/(X[i]-X[i-1]);return Y[Y.length-1]}
 function g5to9(g){const pct=interp(g,[1,2,3,4,5],[5,22,50,78,95]);return +interp(pct,[2,7.5,17,31.5,50,68.5,83,92.5,98],[1,2,3,4,5,6,7,8,9]).toFixed(2)}
-loadAdm().then(kIn);
+let LK={},SB=[],SBS=[];
+async function loadEx(){const j=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);const[l,b]=await Promise.all([j(LU),j(SU)]);LK=l||{};if(b){SBS=b.src;SB=b.r.map(r=>{const o={};b.f.forEach((k,i)=>o[k]=r[i]);return o})}}
+Promise.all([loadAdm(),loadEx()]).then(kIn);
 /* =====================================================================
    성적 기록 저장 + 마이페이지
    데모: 이 브라우저(localStorage)에 저장 · 실서비스: live.js가 GR을 서버 저장으로 교체
@@ -794,7 +810,7 @@ const route=()=>{const t=location.hash.slice(1);if(t&&t!=='policy'&&CR[t]&&!$(t)
 window.addEventListener('hashchange',route);window.addEventListener('load',route);
 
 /* ---------- 헤더 검색 ---------- */
-const QS=[['석차 → 등급','성적 계산기','calc','c1','석차 등급 내신'],['평균 등급 계산','성적 계산기','calc','c2','평균 단위수 학점 내신'],['목표 등급 역산','성적 계산기','calc','c3','목표 필요 등급'],['생기부 바이트 계산기','생기부 도우미','saeng','s1','바이트 글자수 세특 자율 동아리 진로 행특'],['생기부 문장 점검','생기부 도우미','saeng','s2','문장 기재요령 금지어'],['학과 추천','진로·진학','career','k1','학과 전공 계열'],['대학 비교','진로·진학','career','k2','대학 비교'],['등급별 입결','진로·진학','career','k3','입결 컷 합격 대학'],['도서 추천','진로·진학','career','k4','도서 책 독서'],['적성 검사','진로·진학','career','k5','적성 흥미 가치관 심리검사'],['대회·제도','대회·제도','contest','','대회 공모전 제도 장학'],['성적 추이','마이페이지','my','m1','성적 그래프'],['성적 기록','마이페이지','my','m2','기록 저장 내보내기'],['목표 대학','마이페이지','my','m4','목표 대학'],['로그인·회원가입','마이페이지','my','m3','로그인 회원가입 계정 탈퇴'],['개인정보처리방침','정책','policy','privacy','개인정보'],['이용약관','정책','policy','terms','약관']].map(([l,h,g,b,k])=>({l,h,g,b,k}));
+const QS=[['석차 → 등급','성적 계산기','calc','c1','석차 등급 내신'],['평균 등급 계산','성적 계산기','calc','c2','평균 단위수 학점 내신'],['목표 등급 역산','성적 계산기','calc','c3','목표 필요 등급'],['생기부 바이트 계산기','생기부 도우미','saeng','s1','바이트 글자수 세특 자율 동아리 진로 행특'],['생기부 문장 점검','생기부 도우미','saeng','s2','문장 기재요령 금지어'],['학과 추천','진로·진학','career','k1','학과 전공 계열'],['대학 비교','진로·진학','career','k2','대학 비교'],['등급별 입결','진로·진학','career','k3','입결 컷 합격 대학'],['대학별 핵심·권장 과목','진로·진학','career','k6','권장 과목 핵심 이수 고교학점제 선택'],['도서 추천','진로·진학','career','k4','도서 책 독서'],['적성 검사','진로·진학','career','k5','적성 흥미 가치관 심리검사'],['대회·제도','대회·제도','contest','','대회 공모전 제도 장학'],['성적 추이','마이페이지','my','m1','성적 그래프'],['성적 기록','마이페이지','my','m2','기록 저장 내보내기'],['목표 대학','마이페이지','my','m4','목표 대학'],['로그인·회원가입','마이페이지','my','m3','로그인 회원가입 계정 탈퇴'],['개인정보처리방침','정책','policy','privacy','개인정보'],['이용약관','정책','policy','terms','약관']].map(([l,h,g,b,k])=>({l,h,g,b,k}));
 let QI=QS.map(x=>({...x,t:0})),QR=[],QA=-1;
 function qGo(x){const i=$('q');$('qr').classList.add('hide');i.value='';i.blur();
  if(x.t){go('career');document.querySelector('[data-s=k3]').click();$('k_q').value=x.v;['k_ga','k_gm','k_gg'].forEach(k=>$(k).value='');iRun();setTimeout(()=>$('k_go').scrollIntoView({behavior:'smooth'}),50);return}
@@ -810,7 +826,7 @@ $('q').onkeydown=e=>{const B=[...$('qr').querySelectorAll('button')];
  else if(e.key==='Escape'){$('qr').classList.add('hide');$('q').blur()}};
 $('qr').onmousedown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();qGo(QR[+b.dataset.i])}};
 $('q').onblur=()=>setTimeout(()=>$('qr').classList.add('hide'),150);
-['k_q','k_g'].forEach(k=>$(k).onkeydown=e=>{if(e.key==='Enter')iRun()});
+['k_q','k_g'].forEach(k=>$(k).onkeydown=e=>{if(e.key==='Enter')iRun()});$('k_sq').onkeydown=e=>{if(e.key==='Enter')sbRun()};$('k_bk').onkeydown=e=>{if(e.key==='Enter')bRun()};$('k_bk').oninput=()=>{if($('k_bk').value.trim())$('k_bt').value='k'};
 async function renderMyPage(){
  if(await GR.needLogin()){$('my_body').classList.add('hide');$('my_gate').innerHTML=GR.loginHTML();return}
  $('my_gate').innerHTML='';$('my_body').classList.remove('hide');
@@ -903,7 +919,7 @@ async function kJ(u,o={}){const C=window.CONFIG||{},r=await fetch(C.supabaseUrl+
 const kC=o=>kJ(CB+'?'+kQ({svcType:'api',contentType:'json',...o})).then(d=>kA(d.dataSearch&&d.dataSearch.content));
 async function kBk(o){const d=await kJ(LB+o.p+'?'+kQ({format:'json',pageNo:1,pageSize:BP,...o.q}));return kA(d.response&&d.response.docs).map(x=>x.doc||x)}
 function kK(_,i){if(kOk())return 0;$(i).innerHTML=kE('config.js에 Supabase 정보를 입력하세요.');return 1}
-const kBt=L=>L.length?`<div style="overflow-x:auto"><table><tr><th>순위</th><th>도서명</th><th>저자명</th><th>출판사</th><th>출판년도</th><th>ISBN</th><th>대출횟수</th></tr>${L.map((b,i)=>`<tr><td>${esc(b.ranking||i+1)}</td><td>${esc(b.bookname??'')}</td><td>${esc(b.authors??'')}</td><td>${esc(b.publisher??'')}</td><td>${esc(b.publication_year??'')}</td><td>${esc(b.isbn13??'')}</td><td>${b.loan_count!=null?esc(b.loan_count):'-'}</td></tr>`).join('')}</table></div>`:'<p class="muted">도서 없음</p>';
+const kBt=(L,rk)=>L.length?`<div style="overflow-x:auto"><table><tr><th>${rk?'순위':'번호'}</th><th>도서명</th><th>저자명</th><th>출판사</th><th>출판년도</th><th>ISBN</th><th>대출횟수</th></tr>${L.map((b,i)=>`<tr><td>${esc(rk&&b.ranking||i+1)}</td><td>${b.isbn13?`<a href="https://search.shopping.naver.com/book/search?query=${esc(b.isbn13)}" target="_blank" rel="noopener">${esc(b.bookname??'')}</a>`:esc(b.bookname??'')}</td><td>${esc(b.authors??'')}</td><td>${esc(b.publisher??'')}</td><td>${esc(b.publication_year??'')}</td><td>${esc(b.isbn13??'')}</td><td>${b.loan_count!=null?esc(b.loan_count):'-'}</td></tr>`).join('')}</table></div>`:'<p class="muted">도서 없음</p>';
 
 Object.keys(SG).forEach(k=>$('k_sg').add(new Option(k,SG[k])));
 $('k_rm').innerHTML=Object.keys(RM).map(k=>`<label><input type="checkbox" value="${esc(k)}">${esc(k)}</label>`).join('');
@@ -911,6 +927,7 @@ Object.keys(BM).forEach(k=>$('k_bf').add(new Option(k)));
 TS.forEach((t,i)=>$('k_ts').add(new Option(t.n,i)));
 function kIn(){const S=k=>[...new Set(ADM.map(a=>a[k]))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'));S('group').forEach(x=>$('k_gg').add(new Option(x)));S('major').forEach(x=>$('k_gm').add(new Option(x)));
  $('k_src').innerHTML=window._admErr?'<div class="notice" style="margin-bottom:16px;border-left-color:var(--bad);background:var(--bad-soft)"><b>입결 데이터를 불러오지 못했습니다.</b> data/admissions.json 경로를 확인하세요.</div>':`<div class="notice" style="margin-bottom:16px">${ADM.length.toLocaleString()}개 모집단위 · ${Math.min(...ADM.map(a=>a.year))}~${Math.max(...ADM.map(a=>a.year))}학년도 수시 결과(모집단위별 최신 연도) · 출처: ${esc(ADM[0].source)}. 대학 발표 자료를 정리한 참고용이며 실제 요강과 다를 수 있습니다.</div>`;
+ UN=new Set(ADM.map(a=>a.univ.toLowerCase()));[...new Set(SB.map(x=>x.univ))].sort((a,b)=>a.localeCompare(b,'ko')).forEach(x=>$('k_su').add(new Option(x)));$('k_ssrc').innerHTML=SB.length?`<div class="notice" style="margin-bottom:16px">${[...new Set(SB.map(x=>x.univ))].length}개 대학 · ${SB.length}개 모집단위. 출처: ${SBS.map(esc).join(' / ')}</div>`:'<div class="notice" style="margin-bottom:16px;border-left-color:var(--bad);background:var(--bad-soft)"><b>과목 데이터를 불러오지 못했습니다.</b> data/subjects.json 경로를 확인하세요.</div>';
  const U=S('univ'),M=S('unit');QI=[...QS.map(x=>({...x,t:0})),...U.map(x=>({l:x,h:'대학 · 입결 보기',t:1,v:x})),...M.map(x=>({l:x,h:'모집단위 · 입결 보기',t:1,v:x}))];kU()}
 
 async function mRec(){if(kK(0,'k_mo'))return;
@@ -919,7 +936,7 @@ async function mRec(){if(kK(0,'k_mo'))return;
  try{const R=await Promise.all((t.length?t:['']).map(w=>kC({svcCode:'MAJOR',gubun:'univ_list',subject:s,searchTitle:w,perPage:PP,thisPage:1}).then(L=>L.map(x=>({...x,w}))).catch(()=>[])));
   const M={};R.flat().forEach(x=>{const o=M[x.majorSeq]||(M[x.majorSeq]={...x,h:new Set()});x.w&&o.h.add(x.w)});
   const L=Object.values(M).sort((a,b)=>b.h.size-a.h.size).slice(0,PP);
-  $('k_mo').innerHTML=L.length?`<div style="overflow-x:auto"><table><tr><th>학과</th><th>계열</th><th>세부 학과</th><th>일치</th></tr>${L.map(x=>`<tr><td><a class="kl" onclick="mView('${esc(x.majorSeq)}')">${esc(kT(x.mClass))}</a></td><td>${esc(kT(x.lClass))}</td><td class="muted">${esc(kT(x.facilName).slice(0,60))}</td><td>${[...x.h].map(w=>`<span class="badge b-info">${esc(w)}</span>`).join(' ')}</td></tr>`).join('')}</table></div>`:'<p class="muted">결과 없음</p>'}
+  $('k_mo').innerHTML=L.length?`<div style="overflow-x:auto"><table><tr><th>학과</th><th>계열</th><th>세부 학과</th><th>일치</th><th></th></tr>${L.map(x=>`<tr><td><a class="kl" onclick="mView('${esc(x.majorSeq)}')">${esc(kT(x.mClass))}</a></td><td>${esc(kT(x.lClass))}</td><td class="muted">${esc(kT(x.facilName).slice(0,60))}</td><td>${[...x.h].map(w=>`<span class="badge b-info">${esc(w)}</span>`).join(' ')}</td><td><button class="btn ghost sm" onclick='iGo("",${JSON.stringify(kT(x.mClass)).replace(/'/g,"&#39;")})'>입결</button></td></tr>`).join('')}</table></div>`:'<p class="muted">결과 없음</p>'}
  catch(e){$('k_mo').innerHTML=kE(e.message)}}
 
 let kM=[],kR=[];
@@ -930,6 +947,7 @@ async function mView(q){const o=$('k_md');o.classList.remove('hide');o.innerHTML
   o.innerHTML=`<h2>${v(d.major)}</h2><p>${v(d.summary)}</p>
   <div class="kv"><div>취업률</div><div>${v(d.employment)}</div><div>졸업 후 임금</div><div>${v(d.salary)}</div><div>흥미·적성</div><div>${v(d.interest)}</div><div>학과 특성</div><div>${v(d.property)}</div><div>관련 직업</div><div>${v(d.job)}</div><div>관련 자격</div><div>${v(d.qualifications)}</div></div>
   <h3>관련 고교 선택 과목 (2022 개정)</h3>${li(kF(d.relate_subject_2022),x=>`<li><b>${v(x.subject_name)}</b> ${v(x.subject_description)}</li>`)}
+  ${(()=>{const c=mC(d.major),L=c.length>1?SB.filter(x=>{const e=mC(x.unit);return e.length>1&&(e.includes(c)||c.includes(e))}):[];return L.length?`<h3>대학별 핵심·권장 과목 (${L.length}곳)</h3>${sbT(L.slice(0,30),1)}`:''})()}
   <h3>진로 탐색 활동</h3>${li(kF(d.career_act),x=>`<li><b>${v(x.act_name)}</b> ${v(x.act_description)}</li>`)}
   <h3>졸업 후 진출 분야</h3>${li(kF(d.enter_field),x=>`<li><b>${v(x.gradeuate)}</b> ${v(x.description)}</li>`)}
   <h3>개설 대학 (${kM.length}곳)</h3>
@@ -937,7 +955,7 @@ async function mView(q){const o=$('k_md');o.classList.remove('hide');o.innerHTML
   <div id="k_ml" style="max-height:420px;overflow:auto;margin-top:12px"></div>
   <p><button class="btn" onclick="mAdd()">선택 대학 비교 (최대 ${UL}곳)</button></p>`;mUl()}
  catch(e){o.innerHTML=kE(e.message)}}
-function mUl(){const r=$('k_mr').value;$('k_ml').innerHTML=`<table><tr><th></th><th>대학</th><th>캠퍼스</th><th>지역</th><th>학과명</th></tr>${kM.map((u,i)=>!r||u.r===r?`<tr><td><input type="checkbox" value="${i}"></td><td>${kLk(u.l,esc(u.n))}</td><td>${esc(u.c)}</td><td>${esc(u.r)}</td><td>${esc(u.m)}</td></tr>`:'').join('')}</table>`}
+function mUl(){const r=$('k_mr').value;$('k_ml').innerHTML=`<table><tr><th></th><th>대학</th><th>캠퍼스</th><th>지역</th><th>학과명</th><th></th></tr>${kM.map((u,i)=>!r||u.r===r?`<tr><td><input type="checkbox" value="${i}"></td><td>${kLk(u.l,esc(u.n))}</td><td>${esc(u.c)}</td><td>${esc(u.r)}</td><td>${esc(u.m)}</td><td><button class="btn ghost sm" onclick="iGo(aU(kM[${i}].n,kM[${i}].c),kM[${i}].m)">입결</button></td></tr>`:'').join('')}</table>`}
 function mAdd(){const s=[...$('k_ml').querySelectorAll('input:checked')].map(i=>kM[i.value]);if(!s.length)return alert('대학을 선택하세요.');let n=0;s.forEach(u=>n+=uAdd(u));if(n<s.length)alert(`중복 또는 최대 ${UL}곳 초과로 ${s.length-n}곳 제외`);document.querySelector('[data-s=k2]').click()}
 
 function uAdd(u){const b=kB();if(!u.n||b.some(x=>x.n===u.n&&x.c===u.c)||b.length>=UL)return 0;b.push({...u});LS.set('uCmp',b);uFill(u);kU();return 1}
@@ -949,19 +967,36 @@ async function uSrch(){if(kK(0,'k_us'))return;const q=$('k_un').value.trim();if(
   $('k_us').innerHTML=kR.length?`<table><tr><th>대학</th><th>캠퍼스</th><th>지역</th><th>유형</th><th></th></tr>${kR.map((u,i)=>`<tr><td>${esc(u.n)}</td><td>${esc(u.c)}</td><td>${esc(u.r)}</td><td>${esc(u.t)}</td><td><button class="btn ghost sm" onclick="uAdd(kR[${i}])||alert('이미 담았거나 최대 ${UL}곳')">담기</button></td></tr>`).join('')}</table>`:'<p class="muted">결과 없음</p>'}
  catch(e){$('k_us').innerHTML=kE(e.message)}}
 function kU(){const b=kB();if(!b.length){$('k_uc').innerHTML='<p class="muted">학과 추천의 개설 대학이나 위 검색에서 대학을 담으세요.</p>';return}
- const ad=u=>{const L=ADM.filter(a=>{const x=String(a.univ||'');return x&&(x.includes(u.n)||u.n.includes(x))});return L.length?`${Math.min(...L.map(a=>a.cut70))} ~ ${Math.max(...L.map(a=>a.cut70))} (${L.length}건)`:'-'},
- R=[['캠퍼스',u=>esc(u.c||'-')],['지역',u=>esc(u.r||'-')],['설립',u=>esc(u.e||'-')],['유형',u=>esc(u.t||'-')],['주소',u=>esc(u.a||'-')],['학과',u=>esc(u.m||'-')],['70% 컷 범위',ad],['홈페이지',u=>kLk(u.l,'바로가기')||'-'],['',(u,i)=>`<button class="btn red sm" onclick="uDel(${i})">빼기</button>`]];
+ const ad=u=>{const n=aU(u.n,u.c),L=ADM.filter(a=>a.univ===n);return L.length?`${Math.min(...L.map(a=>a.cut70))} ~ ${Math.max(...L.map(a=>a.cut70))} (${L.length}건)`:'-'},
+ R=[['캠퍼스',u=>esc(u.c||'-')],['지역',u=>esc(u.r||'-')],['설립',u=>esc(u.e||'-')],['유형',u=>esc(u.t||'-')],['주소',u=>esc(u.a||'-')],['학과',u=>esc(u.m||'-')],['70% 컷 범위',ad],['입결',u=>`<button class="btn ghost sm" onclick='iGo(${JSON.stringify(aU(u.n,u.c)).replace(/'/g,"&#39;")},"")'>입결 보기</button>`],['홈페이지',u=>kLk(u.l,'바로가기')||'-'],['',(u,i)=>`<button class="btn red sm" onclick="uDel(${i})">빼기</button>`]];
  $('k_uc').innerHTML=`<div style="overflow-x:auto"><table><tr><th>항목</th>${b.map(u=>`<th>${esc(u.n)}</th>`).join('')}</tr>${R.map(([h,f])=>`<tr><td class="muted">${h}</td>${b.map((u,i)=>`<td>${f(u,i)}</td>`).join('')}</tr>`).join('')}</table></div>`}
 kU();
 
-function iRun(more){const g=+$('k_g').value,s=$('k_gs').value,ad=$('k_ga').value,m=$('k_gm').value,gr=$('k_gg').value,q=$('k_q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),o=$('k_go');
- if(!more)window._in=IL;
+let UN=new Set();
+const mC=s=>kT(s).replace(/\(.*?\)/g,'').replace(/\s/g,'').replace(/(대학|단과대학)$/,'').replace(/(학과|학부)$/,'학').replace(/(과|전공|계열)$/,''),
+aU=(n,c='')=>{n=kT(n);if(UN.has(n.toLowerCase()))return n;const b=n.replace('교육대학교','교대').replace('여자대학교','여대').replace('과학기술대학교','과기대').replace('외국어대학교','외대').replace(/대학교$/,'대');
+ for(const[k,x]of[['세종','(세)'],['글로벌','(글)'],['ERICA','(에)'],['미래','(미)'],['죽전','(죽전)'],['천안','(천안)'],['천안','(천)'],['여수','(여)'],['WISE','(W)'],['경주','(W)'],['다빈치','(다빈치)'],['안성','(다빈치)']])if(c.includes(k)&&UN.has((b+x).toLowerCase()))return b+x;return b},
+aLk=a=>{const e=LK[a.univ];if(!e)return'';const u=e[0]?`https://www.adiga.kr/uct/acd/ade/criteriaAndResultPopup.do?unvCd=${e[0]}&searchSyr=${(+a.year||2026)+1}&tsrdCmphSlcnArtclUpCd=10`:e[2]||e[1];return u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="muted" style="font-size:12px;white-space:nowrap">원문 ↗</a>`:''},
+sbFind=(u,m)=>{const c=mC(m);return SB.filter(x=>x.univ===u&&(x.unit==='전 모집단위'||(()=>{const d=mC(x.unit);return d===c||(c.length>1&&d.length>1&&(d.includes(c)||c.includes(d)))})()))};
+function iF(qs){const g=+$('k_g').value,s=$('k_gs').value,ad=$('k_ga').value,m=$('k_gm').value,gr=$('k_gg').value,q=qs.trim().toLowerCase().split(/\s+/).filter(Boolean),g9=g?(s==='5'?g5to9(g):g):null,
+ hit=a=>q.every(w=>UN.has(w)?a.univ.toLowerCase()===w:(a.univ+' '+a.unit+' '+a.major+' '+(a.tr||'')).toLowerCase().includes(w));
+ return{g,s,g9,q,A:ADM.filter(a=>(!ad||a.adm===ad)&&(!m||a.major===m)&&(!gr||a.group===gr)&&(!q.length||hit(a))&&(g9==null||q.length||Math.abs(a.cut70-g9)<=RG)).map(a=>{const[l,c]=g9==null?['-','']:jd(g9,a);return{a,l,c}}).sort((x,y)=>x.a.cut70-y.a.cut70)}}
+function iRun(more,pre=''){const o=$('k_go');if(!more)window._in=IL;
+ const{g,s,g9,q,A}=iF($('k_q').value);
  if(!q.length&&(!g||g<1||g>(s==='5'?5:9))){o.innerHTML=kE('등급을 입력하거나 대학·학과를 검색하세요.');return}
  if(g&&(g<1||g>(s==='5'?5:9))){o.innerHTML=kE('등급을 올바르게 입력하세요.');return}
- const g9=g?(s==='5'?g5to9(g):g):null,hit=a=>q.every(w=>(a.univ+' '+a.unit+' '+a.major+' '+(a.tr||'')).toLowerCase().includes(w)),
- A=ADM.filter(a=>(!ad||a.adm===ad)&&(!m||a.major===m)&&(!gr||a.group===gr)&&(!q.length||hit(a))&&(g9==null||q.length||Math.abs(a.cut70-g9)<=RG)).map(a=>{const[l,c]=g9==null?['-','']:jd(g9,a);return{a,l,c}}).sort((x,y)=>x.a.cut70-y.a.cut70),L=A.slice(0,window._in);
- window._il=L.map(x=>x.a);
- o.innerHTML=L.length?`${s==='5'&&g?`<div class="notice" style="margin-bottom:14px;border-left-color:var(--bad);background:var(--bad-soft)"><b>5등급제 ${g}등급 → 9등급제 ${g9}등급 근사 환산.</b> 5등급제 입결이 아직 없어 비율 구간을 보간한 추정값이며, 실제와 차이가 클 수 있습니다.</div>`:''}<p class="muted">${g9!=null?g9+'등급 기준 · ':''}${q.length?'"'+esc($('k_q').value.trim())+'" 검색 · ':'70% 컷 ±'+RG+'등급 · '}${A.length.toLocaleString()}건${A.length>L.length?' 중 '+L.length+'건 표시':''}</p><div style="overflow-x:auto"><table><tr><th>대학</th><th>모집단위</th><th>전형</th><th>계열</th><th>지역</th><th>학년도</th><th>50% 컷</th><th>70% 컷</th><th>경쟁률</th><th>판정</th><th></th></tr>${L.map(({a,l,c},ix)=>`<tr><td>${esc(a.univ)}</td><td>${esc(a.unit)}</td><td>${esc(a.adm)}${a.tr?`<br><small class="muted">${esc(a.tr)}</small>`:''}</td><td>${esc(a.major)}</td><td>${esc(a.group)}</td><td>${a.year}</td><td>${a.cut50??'-'}</td><td>${a.cut70}</td><td>${a.comp!=null?a.comp+':1':'-'}</td><td>${c?`<span class="badge ${c}">${l}</span>`:'-'}</td><td><button class="btn ghost sm" onclick="gAdd(${ix})">목표 추가</button></td></tr>`).join('')}</table></div>${A.length>L.length?`<p style="text-align:center;margin-top:14px"><button class="btn ghost" onclick="window._in+=IL;iRun(1)">더 보기 (${(A.length-L.length).toLocaleString()}건 남음)</button></p>`:''}<p class="muted" style="margin-top:12px">출처: ${[...new Set(L.map(x=>x.a.source))].map(esc).join(', ')}</p>`:'<p class="muted">조건에 맞는 입결이 없습니다.</p>'}
+ const L=A.slice(0,window._in);window._il=L.map(x=>x.a);window._ipre=pre;
+ o.innerHTML=pre+(L.length?`${s==='5'&&g?`<div class="notice" style="margin-bottom:14px;border-left-color:var(--bad);background:var(--bad-soft)"><b>5등급제 ${g}등급 → 9등급제 ${g9}등급 근사 환산.</b> 5등급제 입결이 아직 없어 비율 구간을 보간한 추정값이며, 실제와 차이가 클 수 있습니다.</div>`:''}<p class="muted">${g9!=null?g9+'등급 기준 · ':''}${q.length?'"'+esc($('k_q').value.trim())+'" 검색 · ':'70% 컷 ±'+RG+'등급 · '}${A.length.toLocaleString()}건${A.length>L.length?' 중 '+L.length+'건 표시':''}</p><div style="overflow-x:auto"><table><tr><th>대학</th><th>모집단위</th><th>전형</th><th>계열</th><th>지역</th><th>학년도</th><th>50% 컷</th><th>70% 컷</th><th>경쟁률</th><th>판정</th><th></th></tr>${L.map(({a,l,c},ix)=>`<tr><td>${esc(a.univ)}<br>${aLk(a)}</td><td>${esc(a.unit)}${sbFind(a.univ,a.unit).length?`<br><a class="kl" style="font-size:12px" onclick="sbPop(this,${ix})">권장 과목</a>`:''}</td><td>${esc(a.adm)}${a.tr?`<br><small class="muted">${esc(a.tr)}</small>`:''}</td><td>${esc(a.major)}</td><td>${esc(a.group)}</td><td>${a.year}</td><td>${a.cut50??'-'}</td><td>${a.cut70}</td><td>${a.comp!=null?a.comp+':1':'-'}</td><td>${c?`<span class="badge ${c}">${l}</span>`:'-'}</td><td><button class="btn ghost sm" onclick="gAdd(${ix})">목표 추가</button></td></tr>`).join('')}</table></div>${A.length>L.length?`<p style="text-align:center;margin-top:14px"><button class="btn ghost" onclick="window._in+=IL;iRun(1,window._ipre)">더 보기 (${(A.length-L.length).toLocaleString()}건 남음)</button></p>`:''}<p class="muted" style="margin-top:12px">출처: ${[...new Set(L.map(x=>x.a.source))].map(esc).join(', ')} · "원문"은 대학어디가의 해당 대학 전형 결과 공개 페이지입니다.</p>`:'<p class="muted">조건에 맞는 입결이 없습니다.</p>')}
+function iGo(u,m){go('career');document.querySelector('[data-s=k3]').click();['k_ga','k_gm','k_gg'].forEach(k=>$(k).value='');
+ const c=mC(m||''),C=[u&&c&&u+' '+c,u&&c.length>2&&u+' '+c.slice(0,2),u,!u&&c,!u&&c.length>2&&c.slice(0,2)].filter(Boolean),k=C.find(x=>iF(x).A.length);
+ if(!k){$('k_q').value=u||c;$('k_go').innerHTML=kE(`"${u||''} ${m||''}" 입결 자료가 없습니다.`);return}
+ $('k_q').value=k;iRun(0,k!==C[0]?`<div class="notice" style="margin-bottom:14px">"${esc([u,m].filter(Boolean).join(' '))}"와 정확히 일치하는 모집단위가 없어 "${esc(k)}"로 검색했습니다.</div>`:'');setTimeout(()=>$('k_go').scrollIntoView({behavior:'smooth'}),50)}
+function sbT(L,btn){return L.length?`<div style="overflow-x:auto"><table><tr><th>대학</th><th>모집단위</th><th>핵심과목</th><th>권장과목</th><th>비고</th>${btn?'<th></th>':''}</tr>${L.map(x=>`<tr><td>${esc(x.univ)}</td><td>${esc(x.unit)}${x.v?' <span class="badge b-warn">2015 개정 과목명</span>':''}</td><td>${x.area&&!x.core&&!x.rec?`<small class="muted">${x.v?'관련 교과 영역':'핵심·권장 구분 없음'}</small><br>${esc(x.area)}`:esc(x.core||'-')}</td><td>${esc(x.rec||'-')}</td><td class="muted">${esc(x.note||'')}</td>${btn?`<td><button class="btn ghost sm" onclick='iGo(${JSON.stringify(x.univ).replace(/'/g,"&#39;")},${JSON.stringify(x.unit==='전 모집단위'?'':x.unit).replace(/'/g,"&#39;")})'>입결</button></td>`:''}</tr>`).join('')}</table></div>`:'<p class="muted">해당 과목 자료가 없습니다.</p>'}
+function sbPop(el,ix){const tr=el.closest('tr'),n=tr.nextElementSibling;if(n&&n.classList.contains('sbrow')){n.remove();return}const a=window._il[ix],r=document.createElement('tr');r.className='sbrow';r.innerHTML=`<td colspan="11" style="background:var(--soft)">${sbT(sbFind(a.univ,a.unit))}</td>`;tr.after(r)}
+function sbRun(){const u=$('k_su').value,q=$('k_sq').value.trim().toLowerCase().split(/\s+/).filter(Boolean),o=$('k_so');
+ if(!SB.length){o.innerHTML=kE('과목 데이터를 불러오지 못했습니다.');return}
+ const L=SB.filter(x=>(!u||x.univ===u)&&q.every(w=>(x.unit+' '+x.college).toLowerCase().includes(w)));
+ o.innerHTML=`<p class="muted">${L.length}건</p>`+sbT(L,1)}
 
 function iFromCalc(){const L=window._lastAvg,o=$('k_go');
  if(!L){o.innerHTML=kE('성적 계산기에서 "평균 등급"을 먼저 계산하세요.');return}
@@ -977,8 +1012,14 @@ async function iFromMy(){const o=$('k_go');
   o.innerHTML=`<p class="muted">${termLabel(v.t)} 평균 ${v.v}등급(${last.sys}등급제)을 불러왔습니다.</p>`}
  catch(e){o.innerHTML=kE(e.message)}}
 
-async function bRun(){const o=$('k_bo');if(kK(0,'k_bo'))return;const f=BM[$('k_bf').value],k=$('k_bk').value.trim();o.innerHTML=kL;
- try{o.innerHTML=kBt($('k_bt').value==='p'?await kBk({p:'loanItemSrch',q:{startDt:kD(BD),endDt:kD(1),age:BA,...(f[1]?{dtl_kdc:f[1]}:{kdc:f[0]})}}):(await kBk({p:'srchBooks',q:{keyword:k||f[2],sort:BS,order:'desc'}})).sort((a,b)=>(+b.loan_count||0)-(+a.loan_count||0)))}
+const bN=x=>+String(x??'').replace(/[^\d]/g,'')||0;
+async function bRun(){const o=$('k_bo');if(kK(0,'k_bo'))return;const f=BM[$('k_bf').value],k=$('k_bk').value.trim(),kw=$('k_bt').value==='k'||!!k;if(k)$('k_bt').value='k';o.innerHTML=kL;
+ try{if(!kw){o.innerHTML=kBt(await kBk({p:'loanItemSrch',q:{startDt:kD(BD),endDt:kD(1),age:BA,...(f[1]?{dtl_kdc:f[1]}:{kdc:f[0]})}}),1);return}
+  const q=k||f[2],S=w=>Promise.all([{keyword:w},{title:w}].map(x=>kBk({p:'srchBooks',q:{...x,sort:BS,order:'desc',pageSize:BP*3}}).catch(()=>[]))).then(a=>a.flat()),
+  M=L=>{const m=new Map();L.forEach(b=>{const id=b.isbn13||b.bookname;if(id&&!m.has(id))m.set(id,b)});return[...m.values()].sort((a,b)=>bN(b.loan_count)-bN(a.loan_count)).slice(0,BP)};
+  let L=M(await S(q)),nt='';
+  if(!L.length&&/\s/.test(q)){L=M((await Promise.all(q.split(/\s+/).filter(Boolean).map(S))).flat());if(L.length)nt=`<p class="muted">"${esc(q)}" 전체와 일치하는 도서가 없어 단어별로 검색했습니다.</p>`}
+  o.innerHTML=L.length?nt+`<p class="muted">"${esc(q)}" 키워드·제목 검색 · 대출 많은 순</p>`+kBt(L,0):kE(`"${q}" 검색 결과가 없습니다. 더 짧거나 일반적인 단어로 검색해 보세요.`)}
  catch(e){o.innerHTML=kE(e.message)}}
 
 let kZ=null;
