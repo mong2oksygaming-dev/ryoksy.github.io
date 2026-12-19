@@ -22,6 +22,8 @@ QN=8,//헤더 검색 결과 수
 RU=.5,//상향 판정 폭 (70% 컷 + 등급)
 OP={n:'',e:'',d:''},//운영자 이름·문의 이메일·방침 시행일 (개인정보처리방침에 표시, 배포 전 기입)
 UL=4,//비교 대학 최대 수
+TO=15000,//외부 API 응답 대기 한도(ms)
+BC=3,//정보나루 동시 요청 수
 SG={인문계열:'100391',사회계열:'100392',교육계열:'100393',공학계열:'100394',자연계열:'100395',의약계열:'100396',예체능계열:'100397'},//학과 계열 코드
 TS=[{q:21,t:'100207',n:'직업적성검사 (고등학생)'},{q:31,t:'100207',n:'직업흥미검사(K) (고등학생)'},{q:25,t:'100207',n:'직업가치관검사 (고등학생)'},{q:27,t:'100207',n:'진로개발역량검사 (고등학생)'},{q:38,t:'100207',n:'진로실행력검사 (고등학생)'},{q:20,t:'100206',n:'직업적성검사 (중학생)'}],//심리검사 목록 (q 검사번호, t 대상코드)
 RM={수학:['수학','통계','데이터'],정보:['컴퓨터','소프트웨어','인공지능'],물리:['물리','기계','전자'],화학:['화학','신소재','약학'],생명과학:['생명','의예','간호'],지구과학:['지구','환경','천문'],국어:['국어','문예창작','미디어'],영어:['영어','국제','통번역'],사회:['사회','행정','정치'],경제:['경제','경영','무역'],역사:['사학','문화','고고'],윤리:['철학','윤리','상담'],미술:['디자인','미술','건축'],음악:['음악','실용음악'],체육:['체육','스포츠']},//관심 과목 → 학과 검색어
@@ -953,10 +955,15 @@ kB=()=>LS.get('uCmp',[]),
 kS=s=>({n:kT(s.schoolName),c:kT(s.campusName),r:kT(s.region),a:kT(s.adres),e:kT(s.estType)||'-',t:kT(s.schoolType)||kT(s.schoolGubun),l:kT(s.link)}),
 kLk=(u,t)=>kH(u)?`<a href="${esc(kH(u))}" target="_blank" rel="noopener">${t}</a>`:t;
 const kOk=()=>!!(window.CONFIG||{}).supabaseUrl;
-async function kJ(u,o={}){const C=window.CONFIG||{},r=await fetch(C.supabaseUrl+'/functions/v1/'+PF,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({u,m:o.method||'GET',b:o.body?JSON.parse(o.body):null})}),j=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok||j.error)throw Error(j.error||'HTTP '+r.status);return j}
+async function kJ(u,o={}){const C=window.CONFIG||{},ac=new AbortController,tm=setTimeout(()=>ac.abort(),TO);let r;try{r=await fetch(C.supabaseUrl+'/functions/v1/'+PF,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({u,m:o.method||'GET',b:o.body?JSON.parse(o.body):null})})}catch(e){throw Error(e.name==='AbortError'?`응답이 ${TO/1000}초 넘게 없어 중단했습니다. 잠시 후 다시 시도하세요.`:'서버에 연결하지 못했습니다: '+e.message)}finally{clearTimeout(tm)}const j=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok||j.error)throw Error(j.error||'HTTP '+r.status);return j}
 const kC=o=>kJ(CB+'?'+kQ({svcType:'api',contentType:'json',...o})).then(d=>kA(d.dataSearch&&d.dataSearch.content));
 const dg=(o,k,a=[])=>{if(o&&typeof o=='object')for(const[x,v]of Object.entries(o))x===k?kA(v).forEach(y=>a.push(y)):dg(v,k,a);return a};
-async function bR(p,q){const d=await kJ(LB+p+'?'+kQ({format:'json',...q})),r=d.response||d;if(r.error)throw Error('도서관 정보나루: '+r.error);return r}
+const bM=new Map;let bA=0;const bW=[];
+async function bR(p,q){const u=p+'?'+kQ({format:'json',...q});if(bM.has(u))return bM.get(u);
+ if(bA>=BC)await new Promise(f=>bW.push(f));bA++;
+ try{let d;try{d=await kJ(LB+u)}catch(e){if(!/^https:/.test(LB))throw e;d=await kJ(LB.replace(/^https:/,'http:')+u)}
+  const r=d.response||d;if(r.error)throw Error('도서관 정보나루: '+r.error);bM.set(u,r);return r}
+ finally{bA--;bW.length&&bW.shift()()}}
 async function kBk(o){return dg(await bR(o.p,{pageNo:1,pageSize:BP,...o.q}),'docs').map(x=>x.doc||x.book||x)}
 function kK(_,i){if(kOk())return 0;$(i).innerHTML=kE('config.js에 Supabase 정보를 입력하세요.');return 1}
 
@@ -1068,7 +1075,7 @@ async function bRun(){const o=$('k_bo');if(kK(0,'k_bo'))return;const fn=$('k_bf'
    if(!L.length&&/\s/.test(q)){L=bU(bO((await Promise.all(q.split(/\s+/).map(w=>bS(w,BP*2)))).flat()),x);if(L.length)nt=`<p class="muted">"${esc(q)}" 전체와 맞는 도서가 없어 단어별로 찾았습니다.</p>`}
    o.innerHTML=L.length?nt+bLs(`"${esc(q)}" 검색 결과 <small class="muted">대출 많은 순</small>`,L.slice(0,BP)):kE(`"${q}" 검색 결과가 없습니다. 더 짧거나 일반적인 단어로 검색해 보세요.`);return}
   const W=f[2].split(';'),P={startDt:kD(BD),endDt:kD(1),pageSize:50,...(f[1]?{dtl_kdc:f[1]}:{kdc:f[0]})},
-  [A,K]=await Promise.all([kBk({p:'loanItemSrch',q:{...P,age:BA}}).catch(e=>e),Promise.all(W.map(w=>bS(w,20).catch(()=>[]))).then(a=>a.flat())]);
+  [A,K]=await Promise.all([kBk({p:'loanItemSrch',q:{...P,age:BA}}).catch(e=>e),Promise.all(W.map(w=>kBk({p:'srchBooks',q:{keyword:w,sort:BS,order:'desc',pageSize:20}}).catch(()=>[]))).then(a=>a.flat())]);
   let a=A instanceof Error?[]:bU(A,x),nt='',hd='청소년이 많이 빌린 분야 도서';
   if(!a.length&&!(A instanceof Error)){a=bU(await kBk({p:'loanItemSrch',q:P}).catch(()=>[]),x);if(a.length)hd='많이 빌린 분야 도서 <small class="muted">청소년 자료 부족 · 전체 연령</small>'}
   const s=new Set(a.map(b=>b.isbn13)),b=bU(bO(K),x).filter(y=>!s.has(y.isbn13));
@@ -1196,7 +1203,7 @@ tHs();
   Object.assign(window.GR, {
     live: true,
     async needLogin() { const { data: { user } } = await sb.auth.getUser(); return !user; },
-    loginHTML: () => `<div class="gate"><h2>로그인</h2>
+    loginHTML: () => { lgMode = 1; lgSent = false; return `<div class="gate"><h2>로그인</h2>
       <div class="subnav" style="margin-bottom:18px"><button id="lg_t1" class="on" onclick="lgTab(1)">로그인</button><button id="lg_t2" onclick="lgTab(2)">회원가입</button><button id="lg_t3" onclick="lgTab(3)">비밀번호 재설정</button></div>
       <label>이메일</label><input id="lg_em" type="email" autocomplete="email">
       <div id="lg_pw1"><label>비밀번호</label><input id="lg_pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')lgGo()"></div>
@@ -1205,7 +1212,7 @@ tHs();
       <div id="lg_cr" class="hide"><label>인증 코드 (메일로 받은 6자리)</label><input id="lg_code" maxlength="6" inputmode="numeric">
         <label>새 비밀번호 (8자 이상)</label><input id="lg_np" type="password" autocomplete="new-password">
         <label>새 비밀번호 확인</label><input id="lg_np2" type="password" autocomplete="new-password"></div>
-      <p><button class="btn" id="lg_btn" onclick="lgGo()">로그인</button></p><p class="muted" id="lg_msg"></p></div>`,
+      <p><button class="btn" id="lg_btn" onclick="lgGo()">로그인</button></p><p class="muted" id="lg_msg"></p></div>`; },
     async list() { const { data, error } = await sb.from('grades').select('*').order('created_at'); if (error) throw new Error(error.message); return data.map(r => ({ ...r, grade: +r.grade, pct: r.pct == null ? null : +r.pct })); },
     async add(recs) { const { error } = await sb.from('grades').insert(recs.map(r => ({ kind: r.kind, y: r.y, s: r.s, e: r.e, subj: String(r.subj).slice(0, 30), grade: r.grade, sys: r.sys, pct: r.pct, units: r.units }))); if (error) throw new Error('저장하지 못했습니다: ' + error.message); },
     async del(id) { const { error } = await sb.from('grades').delete().eq('id', id); if (error) alert(error.message); },
