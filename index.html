@@ -766,7 +766,7 @@ function skStem(q){const a=[],p=q.replace(/(으로|에서|에게|까지|부터|�
  const v=q.replace(/(었|았|였)?(습니다|ㅂ니다|니다|다|음|고|는|어서|아서|어|아|며|지만)$/,'');v!==q&&v&&a.push(v+'다');return a}
 async function dJ(q){const C=window.CONFIG||{};if(!C.supabaseUrl)throw Error('사전 확인은 서버 연결(config.js)이 필요합니다.');const ac=new AbortController,tm=setTimeout(()=>ac.abort(),TO);let r;
  try{r=await fetch(C.supabaseUrl+'/functions/v1/'+DF,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({q})})}catch(e){throw Error(e.name==='AbortError'?'사전 서버 응답이 없습니다.':'서버에 연결하지 못했습니다.')}finally{clearTimeout(tm)}
- const j=await r.json().catch(()=>({error:r.status===404?'사전 중계 함수(dict)가 서버에 없습니다.':'HTTP '+r.status}));if(!r.ok||j.error)throw Error(j.error||'HTTP '+r.status);return j}
+ const j=await r.json().catch(()=>({error:r.status===404?'사전 중계 함수(dict)가 서버에 없습니다.':'HTTP '+r.status}));if(r.status===401)throw Error('사전 서버가 접속을 거부했습니다(401). Supabase에서 dict 함수의 JWT 검사를 꺼야 합니다.');if(!r.ok||j.error)throw Error(j.error||'HTTP '+r.status);return j}
 async function skDict(){const q0=$('sk_dq').value.trim().replace(/[^가-힣 ]/g,'').replace(/\s+/g,' '),o=$('sk_do');if(!q0){o.innerHTML=kE('찾을 단어를 한글로 입력하세요.');return}
  const L=[q0,...skStem(q0)].filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,DN),W=`<a href="https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=${encodeURIComponent(q0)}" target="_blank" rel="noopener">표준국어대사전에서 직접 보기</a>`;o.innerHTML=kL;
  try{for(const q of L){let d=DC[q];if(!d){d=await dJ(q);DC[q]={src:d.src,items:d.items};const k=Object.keys(DC);k.length>300&&delete DC[k[0]];LS.set('dc',DC)}
