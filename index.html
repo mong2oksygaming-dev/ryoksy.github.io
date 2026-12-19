@@ -14,7 +14,7 @@ SU='data/subjects.json',//대학별 핵심·권장 과목
 PP=30,//학과·대학 목록 수
 BP=10,//도서 목록 수
 BA='14',//도서 대상 연령 (0 영유아, 6 유아, 8 초등, 14 청소년, 20~60 성인)
-BD=90,//인기대출 조회 기간(일)
+BD=180,//인기대출 조회 기간(일)
 BS='loan',//키워드 도서 정렬
 RG=1,//입결 조회 범위 (±등급)
 IL=100,//입결 한 번에 표시할 행 수
@@ -25,7 +25,8 @@ UL=4,//비교 대학 최대 수
 SG={인문계열:'100391',사회계열:'100392',교육계열:'100393',공학계열:'100394',자연계열:'100395',의약계열:'100396',예체능계열:'100397'},//학과 계열 코드
 TS=[{q:21,t:'100207',n:'직업적성검사 (고등학생)'},{q:31,t:'100207',n:'직업흥미검사(K) (고등학생)'},{q:25,t:'100207',n:'직업가치관검사 (고등학생)'},{q:27,t:'100207',n:'진로개발역량검사 (고등학생)'},{q:38,t:'100207',n:'진로실행력검사 (고등학생)'},{q:20,t:'100206',n:'직업적성검사 (중학생)'}],//심리검사 목록 (q 검사번호, t 대상코드)
 RM={수학:['수학','통계','데이터'],정보:['컴퓨터','소프트웨어','인공지능'],물리:['물리','기계','전자'],화학:['화학','신소재','약학'],생명과학:['생명','의예','간호'],지구과학:['지구','환경','천문'],국어:['국어','문예창작','미디어'],영어:['영어','국제','통번역'],사회:['사회','행정','정치'],경제:['경제','경영','무역'],역사:['사학','문화','고고'],윤리:['철학','윤리','상담'],미술:['디자인','미술','건축'],음악:['음악','실용음악'],체육:['체육','스포츠']},//관심 과목 → 학과 검색어
-BM={'컴퓨터·SW':['0','00','인공지능'],'의약·보건':['5','51','의학'],'경영·경제':['3','32','경제'],'생명·화학':['4','47','생명과학'],'기계·전자':['5','55','공학'],'사회·행정':['3','35','행정'],'법·정치':['3','36','법'],'어문·인문':['7','','언어'],'교육':['3','37','교육'],'자연·수학':['4','41','수학'],'예체능':['6','','예술']};//진로 분야 → [KDC 대분류, KDC 중분류(비우면 대분류), 키워드]
+BM={'컴퓨터·SW':['0','00','인공지능;코딩;알고리즘;데이터'],'의약·보건':['5','51','의학;간호;약학;생명윤리'],'경영·경제':['3','32','경제;경영;마케팅;금융'],'생명·화학':['4','43;47','생명과학;화학;유전자'],'기계·전자':['5','55;56','공학;기계;반도체;로봇'],'환경·지구':['4;5','45;53','기후;환경;지구과학'],'사회·행정':['3','33;35','사회학;행정;복지'],'법·정치':['3','34;36','법;정치;인권'],'심리·미디어':['1;3','18;33','심리학;미디어;언론'],'어문·인문':['1;7;9','','언어;철학;역사'],'교육':['3','37','교육;교사;학습'],'자연·수학':['4','41;42;44','수학;물리;천문'],'예체능':['6','','디자인;미술;음악;스포츠']},//진로 분야 → [KDC 대분류, KDC 중분류(;로 여러 개, 비우면 대분류), 키워드(;)]
+RB={서울:'11',부산:'21',대구:'22',인천:'23',광주:'24',대전:'25',울산:'26',세종:'29',경기:'31',강원:'32',충북:'33',충남:'34',전북:'35',전남:'36',경북:'37',경남:'38',제주:'39'};//소장 도서관 지역 코드
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>입시나침반 | 내신 등급 계산기 · 생기부 바이트 계산기</title>
@@ -301,6 +302,14 @@ svg.chart text{font-family:Pretendard,sans-serif;font-size:11px;fill:#8a8a8a}
  .kv{grid-template-columns:1fr}.kv>div:nth-child(odd){padding-bottom:0;border-bottom:0}.chartwrap{padding:18px 12px}.legend{margin-left:0}}
 mark.k-bad{background:var(--bad-soft);color:var(--bad);border-bottom:2px solid var(--bad)}
 mark.k-warn{background:var(--warn-soft);color:var(--warn);border-bottom:2px solid var(--warn)}
+.b-sp{background:#f1ecfa;color:#5b3f8f}
+mark.k-sp{background:#f1ecfa;color:#5b3f8f;border-bottom:2px dotted #5b3f8f}
+mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed var(--accent)}
+.skv mark{cursor:pointer;padding:0 1px}
+.sklg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;margin:8px 0}.sklg label{display:flex;align-items:center;gap:5px;margin:0;font-weight:400}
+.bk{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.bk img,.bki{flex:0 0 52px;width:52px;height:74px;object-fit:cover;background:#eee;display:block}.bk .bd{flex:1;min-width:0}
+.bkd{margin-top:8px;padding:10px 12px;background:var(--accent-soft);font-size:14px}.bkd .bk{border-color:#d9e1ea}
+.chip{display:inline-block;margin:4px 6px 0 0;padding:4px 10px;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:14px;cursor:pointer;font-family:inherit}.chip:hover{border-color:var(--accent);color:var(--accent)}
 .skf{padding:14px 0;border-bottom:1px solid var(--line)}.skf .w{display:inline-block;margin:2px 4px 2px 0}
 </style>
 
@@ -408,7 +417,7 @@ mark.k-warn{background:var(--warn-soft);color:var(--warn);border-bottom:2px soli
 
 <!-- ========== 생기부 도우미 ========== -->
 <section class="tab" id="saeng">
- <div class="pagehead"><h1>생기부 도우미</h1><p class="lead">바이트 확인과 기재 제한이 우려되는 표현 점검.</p></div>
+ <div class="pagehead"><h1>생기부 도우미</h1><p class="lead">바이트 확인, 기재 제한 표현·맞춤법 표시.</p></div>
  <div class="subnav" data-g="saeng"><button data-s="s1" class="on">바이트 계산기</button><button data-s="s2">문장 점검</button></div>
  <div class="sub on" id="s1"><div class="card">
   <h2>나이스(NEIS) 바이트 계산기</h2>
@@ -437,11 +446,12 @@ mark.k-warn{background:var(--warn-soft);color:var(--warn);border-bottom:2px soli
 
  <div class="sub" id="s2"><div class="card">
   <h2>생기부 문장 점검</h2>
-  <div class="notice">기재요령상 제한될 수 있는 표현을 <b>규칙으로 찾아 표시</b>합니다. 입력한 문장은 서버로 전송되지 않고 이 브라우저에서만 처리됩니다. 문장을 대신 써 주거나 고쳐 주지 않습니다.</div>
+  <div class="notice">기재 제한 표현과 맞춤법이 의심되는 곳을 <b>찾아 표시만</b> 합니다. 문장을 대신 쓰거나 고쳐 주지 않으며, 수정은 직접 합니다. 입력한 문장은 서버로 전송되지 않고 이 브라우저에서만 처리됩니다.</div>
   <label>점검할 내용</label><textarea id="sk_txt" placeholder="세특, 창체 등 점검할 문장을 붙여 넣으세요. 실명·학교명은 지우고 붙여 넣는 것을 권합니다."></textarea>
+  <div class="sklg"><label><input type="checkbox" id="sk_c1" checked><mark class="k-bad">기재 불가</mark><mark class="k-warn">확인 필요</mark></label><label><input type="checkbox" id="sk_c2" checked><mark class="k-sp">맞춤법·띄어쓰기</mark></label><label><input type="checkbox" id="sk_c3" checked><mark class="k-info">문체·참고</mark></label></div>
   <p><button class="btn" onclick="skRun()">점검하기</button></p>
   <div id="sk_out"></div>
-  <p class="muted">규칙 기반 점검이라 놓치거나 잘못 잡는 경우가 있습니다. 통과해도 문제가 없다는 뜻이 아니며, 해마다 바뀌는 학교생활기록부 기재요령과 담당 교사의 확인이 우선입니다. 맞춤법 검사는 하지 않습니다.</p>
+  <p class="muted">규칙 기반 점검이라 놓치거나 잘못 잡는 경우가 있습니다. 맞춤법은 자주 틀리는 표기 위주라 <a href="https://nara-speller.co.kr/speller/" target="_blank" rel="noopener">바른 한국어 맞춤법 검사기</a> 같은 전문 검사기를 대체하지 않습니다. 통과해도 문제가 없다는 뜻이 아니며, 해마다 바뀌는 학교생활기록부 기재요령과 담당 교사의 확인이 우선입니다.</p>
  </div></div>
 
 </section>
@@ -498,14 +508,19 @@ mark.k-warn{background:var(--warn-soft);color:var(--warn);border-bottom:2px soli
  </div></div>
 
  <div class="sub" id="k4"><div class="card">
-  <h2>진로에 따른 도서 추천</h2>
+  <h2>진로 도서 추천</h2>
   <div class="row">
    <div><label>진로 분야</label><select id="k_bf"></select></div>
-   <div><label>방식</label><select id="k_bt"><option value="p">인기대출 순위 (청소년)</option><option value="k">키워드 검색</option></select></div>
+   <div><label>방식</label><select id="k_bt"><option value="p">진로 분야 추천</option><option value="k">키워드 검색</option></select></div>
    <div><label>키워드</label><input id="k_bk" placeholder="입력하면 키워드 검색 (예: 인공지능 윤리)"></div>
   </div>
-  <p><button class="btn" onclick="bRun()">도서 추천</button></p>
-  <div id="k_bo"></div>
+  <div class="row">
+   <div><label>소장 도서관 지역</label><select id="k_br"></select></div>
+   <div style="align-self:flex-end"><label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="k_bx" checked>학습만화·문제집·수험서 제외</label></div>
+  </div>
+  <p><button class="btn" onclick="bRun()">도서 추천</button> <button class="btn ghost" onclick="bMk()">이달의 키워드</button></p>
+  <div id="k_bm"></div><div id="k_bo"></div>
+  <p class="muted">자료: 도서관 정보나루 (전국 공공도서관 대출 데이터). "상세·비슷한 책"은 책 소개, 핵심 키워드, 마니아 추천 도서를 보여 줍니다. 학과 추천에서 학과를 누른 뒤 "관련 도서"로도 들어올 수 있습니다.</p>
  </div></div>
 
  <div class="sub" id="k5"><div class="card">
@@ -645,36 +660,59 @@ async function renderGoals(){const o=$('m4');if(!o)return;let G;
   return `<tr><td>${esc(a.univ)}${a.sample?' <span class="badge b-warn">예시</span>':''}<br>${aLk(a)}</td><td>${esc(a.unit)}${sbFind(a.univ,a.unit).length?`<br><small class="muted">${esc(sbFind(a.univ,a.unit).map(x=>x.core||x.area||x.rec).filter(Boolean)[0]||'')}</small>`:''}</td><td>${esc(a.adm)}</td><td>${a.cut50}</td><td>${a.cut70}</td><td>${gap==null?'-':gap>=0?gap+' 등급 여유':Math.abs(gap)+' 등급 부족'}</td><td><span class="badge ${c}">${l}</span></td><td style="text-align:right"><button class="btn red sm" onclick="gDel('${esc(String(a.id))}')">빼기</button></td></tr>`}).join('')}</table></div>
  <p class="muted" style="margin-top:12px">${G.length}/${GL}곳 · ${[...new Set(G.map(a=>a.year))].join(', ')}학년도 공개 입결 기준 · 목표 대학은 ${GR.live?'내 계정에 저장됩니다':'이 브라우저에만 저장됩니다'}. 올해 모집 인원과 전형 방법이 바뀌면 결과도 달라집니다.</p>`}
 
-/* ---------- 생기부 문장 점검 (규칙 기반, 브라우저에서만 처리) ---------- */
-const SK=[
+/* ---------- 생기부 문장 점검 (규칙 기반·브라우저 처리·위치 표시만, 문장 생성 없음) ---------- */
+const jg=c=>{const n=(c||'').charCodeAt(0)-44032;return n<0||n>11171?-1:n%28},
+SP=[['몇\\s?일','며칠'],['웬지','왠지'],['왠만','웬만'],['왠일','웬일'],['금새','금세'],['어의\\s?없','어이없'],['희안','희한'],['역활','역할'],['설겆이','설거지'],['오랫만','오랜만'],['일일히','일일이'],['깨끗히','깨끗이'],['곰곰히','곰곰이'],['틈틈히','틈틈이'],['번번히','번번이'],['따뜻히','따뜻이'],['겹겹히','겹겹이'],['솔직이','솔직히'],['꼼꼼이','꼼꼼히'],['꾸준이','꾸준히'],['분명이','분명히'],['확실이','확실히'],['정확이','정확히'],['열심이(?=[\\s,])','열심히'],['일찌기','일찍이'],['더우기','더욱이'],
+['됬','됐'],['되요','돼요'],['되서(?![가-힣])','돼서'],['되야','돼야'],['돼(?=는|고|면|며|니까|었|던|든|기|게|도록)','되'],['뵈요','봬요'],
+[['지\\s?안(?=았|고|는|으|아서|아도|습)'],m=>m[0].replace('안','않')],['않\\s(?=하|되|돼|가|오|먹|보|좋|해|했)','안'],
+['(할|볼|갈|줄|올|될|을|드릴|해줄)께','-ㄹ게'],['(할|갈|볼|올|줄|먹을)려고','-려고'],['어떻해','어떡해'],['어떡게','어떻게'],['가르키','가리키/가르치'],['설레임','설렘'],['건데기','건더기'],['통채로','통째로'],
+['뒷풀이','뒤풀이'],['윗층','위층'],['윗쪽','위쪽'],['아랫층','아래층'],['뒷편','뒤편'],['장농','장롱'],['내노라','내로라'],['(있|없|였|했|았|었|겠|됐)슴','-음'],['치뤄|치룬|치루','치러/치른/치르'],['잠궈','잠가'],['담궈','담가'],
+['어줍잖','어쭙잖'],['구지(?=\\s)','굳이'],['바램(?=[이을은과도]|\\s|$)','바람'],['문안하','무난하'],['추스리','추스르'],['삼가하','삼가'],['서슴치','서슴지'],['나즈막','나지막'],['넓직','널찍'],['얇팍','얄팍'],['오도방정','오두방정'],
+['[가-힣](율|률)',m=>{const j=jg(m[0][0]),w=j===0||j===4?'율':'률';return m[1]!==w&&m[0][0]+w}],
+['[가-힣]수(?=\\s?(있|없|도\\s?있))',m=>jg(m[0][0])===8&&m[0][0]+' 수','띄어쓰기'],
+['[가-힣]것',m=>!/^(날|탈|들|별|산|헌|생)것$/.test(m[0])&&[4,8].includes(jg(m[0][0]))&&m[0][0]+' 것','띄어쓰기'],
+['[가-힣]때(?=[에는도면부]|\\s|$)',m=>jg(m[0][0])===8&&m[0][0]+' 때','띄어쓰기'],
+['[가-힣]뿐(?=[이만]|\\s)',m=>jg(m[0][0])===8&&m[0][0]+' 뿐','띄어쓰기'],
+['로\\s부터','로부터','띄어쓰기'],
+['[ \\t]+[.,!?]','부호 앞 공백 없음','문장부호'],['[,.](?=[가-힣A-Za-z])','부호 뒤 한 칸','문장부호'],['\\.{2,}|,{2,}|[!?]{2,}','부호 하나','문장부호']],
+SK=[
  {l:'bad',c:'개인정보',re:/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+|\d{6}[-\s]?[1-4]\d{6}/g,m:'전화번호·이메일·주민번호 같은 개인정보는 기재하지 않습니다.'},
- {l:'bad',c:'부모·친인척 배경',re:/(아버지|어머니|부모님?|아빠|엄마|할아버지|할머니|삼촌|이모|고모).{0,12}(직업|회사|의사|교수|변호사|판사|검사|사업|대표|사장|재벌|소득|월급)|(의사|교수|변호사|판사|검사|대표이사|사장|기업가)\s?(인|이신|이신\s)\s?(아버지|어머니|부모)/g,m:'부모·친인척의 직업이나 사회·경제적 지위를 드러내는 표현은 기재할 수 없습니다.'},
- {l:'bad',c:'공인어학시험',re:/(토익|TOEIC|토플|TOEFL|텝스|TEPS|오픽|OPIc|아이엘츠|IELTS|JLPT|HSK|TSC|DELF|DALF)/gi,m:'공인어학시험 명칭이나 성적은 기재요령상 기재가 제한됩니다.'},
- {l:'warn',c:'대회·수상 표현',re:/(공모전|경시대회|올림피아드|[금은동]상|최우수상|우수상|장려상|입상|대상\s?(을|를)?\s?수상)/g,m:'수상 내역은 수상경력 항목에만 기재하고, 교외 대회·수상은 기재가 제한됩니다. 교내 활동인지 확인하세요.'},
- {l:'warn',c:'논문·출간·특허',re:/(논문|학술지|학회지|저널|투고|출간|저서|출판|특허|실용신안)/g,m:'논문 게재, 도서 출간, 특허처럼 외부 결과물을 뜻하면 기재가 제한될 수 있습니다. 읽은 자료를 가리키는 경우는 문맥을 확인하세요.'},
+ {l:'bad',c:'부모·친인척 배경',re:/(아버지|어머니|부모님?|아빠|엄마|할아버지|할머니|삼촌|이모|고모).{0,12}(직업|회사|의사|교수|변호사|판사|검사|사업|대표|사장|재벌|소득|월급)|(의사|교수|변호사|판사|검사|대표이사|사장|기업가)\s?(인|이신)\s?(아버지|어머니|부모)/g,m:'부모·친인척의 직업이나 사회·경제적 지위를 드러내는 표현은 기재할 수 없습니다.'},
+ {l:'bad',c:'공인어학시험',re:/(토익|TOEIC|토플|TOEFL|텝스|TEPS|오픽|OPIc|아이엘츠|IELTS|JLPT|HSK|TSC|DELF|DALF)/gi,m:'공인어학시험 명칭이나 성적은 기재가 제한됩니다.'},
+ {l:'bad',c:'대회·수상',re:/(경진대회|경시대회|경연대회|대회|올림피아드|공모전|출전|예선|본선|결선|입상|최우수상|우수상|장려상|수상(?!한|하게|쩍)|[금은동]상|준우승|우승|메달)/g,m:'대회 참가·수상 관련 내용은 수상경력 외 항목(세특·창체·행특 등)에 쓰지 않습니다. 교외 대회는 어느 항목에도 기재할 수 없습니다.'},
+ {l:'bad',c:'소논문',re:/(소논문|R&E)/gi,m:'소논문(R&E 포함) 관련 내용은 기재할 수 없습니다.'},
+ {l:'warn',c:'논문·출간·특허',re:/(논문|학술지|학회지|저널|투고|출간|저서|출판|특허|실용신안)/g,m:'논문 게재, 도서 출간, 특허처럼 외부 결과물을 뜻하면 기재가 제한됩니다. 읽은 자료를 가리키는 경우는 문맥을 확인하세요.'},
+ {l:'warn',c:'자격·인증',re:/(자격증|인증시험|검정시험|능력검정|컴퓨터활용능력|컴활|워드프로세서|기능사|ITQ|GTQ|MOS|급수\s?(취득|시험))/g,m:'자격증·인증은 "자격증 및 인증 취득상황"에만 기재하며 서술 항목에 쓰지 않습니다.'},
+ {l:'warn',c:'교외·해외 활동',re:/(어학연수|해외\s?(봉사|탐방|연수|캠프|체험)|교환학생|유학|교외\s?(활동|프로그램|기관|봉사)|외부\s?(기관|강사|강연|프로그램|활동|업체))/g,m:'교외·해외 활동은 기재가 제한됩니다. 학교 교육계획에 따른 활동인지 확인하세요.'},
+ {l:'warn',c:'영재·발명교육',re:/(영재교육원|영재원|영재학급|발명교실|발명교육센터)/g,m:'영재·발명교육 실적은 기재 항목과 대입 제공 여부가 제한됩니다. 기재요령을 확인하세요.'},
+ {l:'warn',c:'장학생',re:/(장학금|장학생)/g,m:'장학생·장학금 관련 내용은 기재가 제한됩니다.'},
  {l:'warn',c:'대학·기관명',re:/(서울대|연세대|고려대|카이스트|KAIST|포스텍|POSTECH|성균관대|한양대|서강대|중앙대|경희대|이화여대|건국대|동국대|홍익대|[가-힣]{2,6}대학교|[가-힣]{2,8}(연구원|연구소|재단))/g,m:'특정 대학·기관·단체명은 기재가 제한될 수 있습니다. 교내 교육과정 안의 활동인지 확인하세요.'},
  {l:'warn',c:'사교육·외부 프로그램',re:/(학원|과외|사교육|인터넷\s?강의|인강|메가스터디|대성마이맥|이투스|캠프)/g,m:'사교육이나 외부 프로그램을 연상시키는 표현은 기재가 제한될 수 있습니다.'},
- {l:'warn',c:'시험 점수·등급',re:/(모의고사|모의평가|학력평가|수능\s?(점수|등급)|[1-9]\s?등급)/g,m:'시험 점수나 등급을 서술에 적지 않습니다. 성적은 해당 항목에 따로 기재됩니다.'},
+ {l:'warn',c:'시험 점수·석차',re:/(모의고사|모의평가|학력평가|수능\s?(점수|등급)|[1-9]\s?등급|석차|백분위|전교\s?\d+\s?등|상위\s?\d+\s?%|\d{2,3}\s?점(?=[\s.,을를으이]|$))/g,m:'시험 점수·등급·석차는 서술에 적지 않습니다. 성적은 해당 항목에 따로 기재됩니다.'},
  {l:'warn',c:'이모지·특수 기호',re:/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2764}]/gu,m:'이모지나 특수 기호는 나이스 입력 시 깨지거나 거부될 수 있습니다.'},
- {l:'info',c:'서술형 종결',re:/다\.(?=\s|$)/g,m:'문장이 "~다."로 끝납니다. 생기부는 보통 "~함.", "~임." 같은 명사형 종결을 씁니다.'},
+ ...SP.map(([s,h,c])=>({l:'sp',c:c||'맞춤법',re:new RegExp(Array.isArray(s)?s[0]:s,'g'),h,m:c==='띄어쓰기'?'의존 명사·조사 띄어쓰기를 확인하세요.':c==='문장부호'?'문장부호 사용을 확인하세요.':'자주 틀리는 표기입니다. 표준 표기를 참고해 직접 확인하세요.'})),
+ {l:'info',c:'1인칭 표현',re:/(저는|제가|나는|내가|저의|나의)(?=\s)/g,m:'생기부는 교사 관찰 시점으로 씁니다. 학생 1인칭 표현이 들어갔는지 확인하세요.'},
+ {l:'info',c:'서술형 종결',re:/(다|요)\.(?=\s|$)/g,m:'"~다.", "~요."로 끝납니다. 생기부는 보통 "~함.", "~임." 같은 명사형 종결을 씁니다.'},
  {l:'info',c:'연속 줄바꿈',re:/\n{2,}/g,m:'줄바꿈은 2바이트씩 차지합니다. 빈 줄이 꼭 필요한지 확인하세요.'},
- {l:'info',c:'중복 공백',re:/[ \t]{2,}/g,m:'연속된 공백은 바이트만 차지합니다.'}];
-const SKL={bad:['수정 권장','b-bad'],warn:['확인 필요','b-warn'],info:['참고','b-info']};
-function skScan(t){const F=[],R=[];
- SK.forEach(r=>{const re=new RegExp(r.re.source,r.re.flags),seen={};let m;
-  while((m=re.exec(t))){if(!m[0]){re.lastIndex++;continue}(seen[m[0]]=seen[m[0]]||[]).push(m.index);if(r.l!=='info')R.push([m.index,m.index+m[0].length,r.l])}
-  const ks=Object.keys(seen);if(ks.length)F.push({r,words:ks.map(k=>({w:k,n:seen[k].length})),n:ks.reduce((a,k)=>a+seen[k].length,0)})});
- return{F,R}}
+ {l:'info',c:'중복 공백',re:/[ \t]{2,}/g,m:'연속된 공백은 바이트만 차지합니다.'}],
+SKL={bad:['기재 불가','b-bad'],warn:['확인 필요','b-warn'],sp:['맞춤법','b-sp'],info:['참고','b-info']},SKO={bad:0,warn:1,sp:2,info:3},SKG={bad:'sk_c1',warn:'sk_c1',sp:'sk_c2',info:'sk_c3'};
+function skScan(t){const F=new Map,R=[];
+ SK.forEach(r=>{if(!$(SKG[r.l]).checked)return;const re=new RegExp(r.re.source,r.re.flags);let m;
+  while((m=re.exec(t))){if(!m[0]){re.lastIndex++;continue}const h=typeof r.h==='function'?r.h(m):r.h;if(h===false)continue;
+   R.push({s:m.index,e:m.index+m[0].length,r,h});const k=r.l+r.c;F.has(k)||F.set(k,{r,w:new Map,n:0});const f=F.get(k),w=m[0]+(h?' → '+h:'');f.w.set(w,(f.w.get(w)||0)+1);f.n++}});
+ R.sort((a,b)=>SKO[a.r.l]-SKO[b.r.l]||a.s-b.s);const A=[];R.forEach(x=>{if(!A.some(y=>x.s<y.e&&y.s<x.e))A.push(x)});A.sort((a,b)=>a.s-b.s);
+ return{F:[...F.values()].sort((a,b)=>SKO[a.r.l]-SKO[b.r.l]),A}}
+let SKA=[];
 function skRun(){const t=$('sk_txt').value.replace(/\r\n/g,'\n'),o=$('sk_out');
  if(!t.trim()){o.innerHTML=kE('점검할 내용을 입력하세요.');return}
- const{F,R}=skScan(t),ord={bad:0,warn:1,info:2};F.sort((a,b)=>ord[a.r.l]-ord[b.r.l]);
- R.sort((a,b)=>a[0]-b[0]||(a[2]==='bad'?-1:1));let html='',pos=0;
- R.forEach(([s,e,l])=>{if(s<pos)return;html+=esc(t.slice(pos,s))+`<mark class="k-${l}">${esc(t.slice(s,e))}</mark>`;pos=e});html+=esc(t.slice(pos));
- const cnt=l=>F.filter(f=>f.r.l===l).reduce((a,f)=>a+f.n,0);
- o.innerHTML=`<p class="muted">${bytes(t).toLocaleString()}바이트 · ${[...t].length.toLocaleString()}자 (공백 포함) · 수정 권장 ${cnt('bad')}건 · 확인 필요 ${cnt('warn')}건 · 참고 ${cnt('info')}건</p>
- ${F.length?'':'<div class="notice">규칙에 걸린 항목이 없습니다. 모든 위반을 찾아내지는 못하니 기재요령으로 한 번 더 확인하세요.</div>'}
- <h3>표시된 문장</h3><div class="card" style="white-space:pre-wrap;line-height:2">${html}</div>
- ${F.length?'<h3>점검 결과</h3>'+F.map(f=>`<div class="skf"><span class="badge ${SKL[f.r.l][1]}">${SKL[f.r.l][0]}</span> <b>${f.r.c}</b> <span class="muted">${f.n}건</span><div style="margin-top:6px">${f.words.slice(0,8).map(x=>`<span class="badge b-info w">${esc(x.w.replace(/\n/g,'↵'))}${x.n>1?' ×'+x.n:''}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">${f.r.m}</p></div>`).join(''):''}`}
+ const{F,A}=skScan(t);SKA=A;let h='',p=0;
+ A.forEach((x,i)=>{h+=esc(t.slice(p,x.s))+`<mark class="k-${x.r.l}" data-i="${i}">${esc(t.slice(x.s,x.e)).replace(/\n/g,'↵\n')}</mark>`;p=x.e});h+=esc(t.slice(p));
+ const c=l=>F.filter(f=>f.r.l===l).reduce((a,f)=>a+f.n,0);
+ o.innerHTML=`<p class="muted">${bytes(t).toLocaleString()}바이트 · ${[...t].length.toLocaleString()}자 · <span class="badge b-bad">기재 불가 ${c('bad')}</span> <span class="badge b-warn">확인 필요 ${c('warn')}</span> <span class="badge b-sp">맞춤법 ${c('sp')}</span> <span class="badge b-info">참고 ${c('info')}</span></p>
+ ${F.length?'':'<div class="notice">규칙에 걸린 항목이 없습니다. 모든 문제를 찾지는 못하니 기재요령과 맞춤법 검사기로 한 번 더 확인하세요.</div>'}
+ <h3>표시된 문장 <small class="muted">(표시를 누르면 이유가 나옵니다)</small></h3><div class="card skv" style="white-space:pre-wrap;line-height:2.1">${h}</div><div id="sk_tip" class="notice hide" style="margin-top:10px"></div>
+ ${F.length?'<h3>점검 결과</h3>'+F.map(f=>`<div class="skf"><span class="badge ${SKL[f.r.l][1]}">${SKL[f.r.l][0]}</span> <b>${f.r.c}</b> <span class="muted">${f.n}건</span><div style="margin-top:6px">${[...f.w].slice(0,12).map(([w,n])=>`<span class="badge b-info w">${esc(w.replace(/\n/g,'↵'))}${n>1?' ×'+n:''}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">${f.r.m}</p></div>`).join(''):''}`;
+ o.querySelector('.skv').onclick=e=>{const m=e.target.closest('mark');if(!m)return;const x=SKA[+m.dataset.i],T=$('sk_tip');T.classList.remove('hide');T.innerHTML=`<span class="badge ${SKL[x.r.l][1]}">${SKL[x.r.l][0]}</span> <b>${esc(x.r.c)}</b> · "${esc(t.slice(x.s,x.e).replace(/\n/g,'↵'))}"${x.h?` · 표준 표기 참고: <b>${esc(x.h)}</b>`:''}<br>${x.r.m}`}}
 
 /* ---------- 대회·제도 ---------- */
 const today=new Date();const dPlus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
@@ -810,7 +848,7 @@ const route=()=>{const t=location.hash.slice(1);if(t&&t!=='policy'&&CR[t]&&!$(t)
 window.addEventListener('hashchange',route);window.addEventListener('load',route);
 
 /* ---------- 헤더 검색 ---------- */
-const QS=[['석차 → 등급','성적 계산기','calc','c1','석차 등급 내신'],['평균 등급 계산','성적 계산기','calc','c2','평균 단위수 학점 내신'],['목표 등급 역산','성적 계산기','calc','c3','목표 필요 등급'],['생기부 바이트 계산기','생기부 도우미','saeng','s1','바이트 글자수 세특 자율 동아리 진로 행특'],['생기부 문장 점검','생기부 도우미','saeng','s2','문장 기재요령 금지어'],['학과 추천','진로·진학','career','k1','학과 전공 계열'],['대학 비교','진로·진학','career','k2','대학 비교'],['등급별 입결','진로·진학','career','k3','입결 컷 합격 대학'],['대학별 핵심·권장 과목','진로·진학','career','k6','권장 과목 핵심 이수 고교학점제 선택'],['도서 추천','진로·진학','career','k4','도서 책 독서'],['적성 검사','진로·진학','career','k5','적성 흥미 가치관 심리검사'],['대회·제도','대회·제도','contest','','대회 공모전 제도 장학'],['성적 추이','마이페이지','my','m1','성적 그래프'],['성적 기록','마이페이지','my','m2','기록 저장 내보내기'],['목표 대학','마이페이지','my','m4','목표 대학'],['로그인·회원가입','마이페이지','my','m3','로그인 회원가입 계정 탈퇴'],['개인정보처리방침','정책','policy','privacy','개인정보'],['이용약관','정책','policy','terms','약관']].map(([l,h,g,b,k])=>({l,h,g,b,k}));
+const QS=[['석차 → 등급','성적 계산기','calc','c1','석차 등급 내신'],['평균 등급 계산','성적 계산기','calc','c2','평균 단위수 학점 내신'],['목표 등급 역산','성적 계산기','calc','c3','목표 필요 등급'],['생기부 바이트 계산기','생기부 도우미','saeng','s1','바이트 글자수 세특 자율 동아리 진로 행특'],['생기부 문장 점검','생기부 도우미','saeng','s2','문장 기재요령 금지어 맞춤법 띄어쓰기 대회'],['학과 추천','진로·진학','career','k1','학과 전공 계열'],['대학 비교','진로·진학','career','k2','대학 비교'],['등급별 입결','진로·진학','career','k3','입결 컷 합격 대학'],['대학별 핵심·권장 과목','진로·진학','career','k6','권장 과목 핵심 이수 고교학점제 선택'],['진로 도서 추천','진로·진학','career','k4','도서 책 독서 도서관 소장'],['적성 검사','진로·진학','career','k5','적성 흥미 가치관 심리검사'],['대회·제도','대회·제도','contest','','대회 공모전 제도 장학'],['성적 추이','마이페이지','my','m1','성적 그래프'],['성적 기록','마이페이지','my','m2','기록 저장 내보내기'],['목표 대학','마이페이지','my','m4','목표 대학'],['로그인·회원가입','마이페이지','my','m3','로그인 회원가입 계정 탈퇴'],['개인정보처리방침','정책','policy','privacy','개인정보'],['이용약관','정책','policy','terms','약관']].map(([l,h,g,b,k])=>({l,h,g,b,k}));
 let QI=QS.map(x=>({...x,t:0})),QR=[],QA=-1;
 function qGo(x){const i=$('q');$('qr').classList.add('hide');i.value='';i.blur();
  if(x.t){go('career');document.querySelector('[data-s=k3]').click();$('k_q').value=x.v;['k_ga','k_gm','k_gg'].forEach(k=>$(k).value='');iRun();setTimeout(()=>$('k_go').scrollIntoView({behavior:'smooth'}),50);return}
@@ -826,7 +864,7 @@ $('q').onkeydown=e=>{const B=[...$('qr').querySelectorAll('button')];
  else if(e.key==='Escape'){$('qr').classList.add('hide');$('q').blur()}};
 $('qr').onmousedown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();qGo(QR[+b.dataset.i])}};
 $('q').onblur=()=>setTimeout(()=>$('qr').classList.add('hide'),150);
-['k_q','k_g'].forEach(k=>$(k).onkeydown=e=>{if(e.key==='Enter')iRun()});$('k_sq').onkeydown=e=>{if(e.key==='Enter')sbRun()};$('k_bk').onkeydown=e=>{if(e.key==='Enter')bRun()};$('k_bk').oninput=()=>{if($('k_bk').value.trim())$('k_bt').value='k'};
+['k_q','k_g'].forEach(k=>$(k).onkeydown=e=>{if(e.key==='Enter')iRun()});$('k_sq').onkeydown=e=>{if(e.key==='Enter')sbRun()};$('k_bk').onkeydown=e=>{if(e.key==='Enter')bRun()};$('k_bk').oninput=()=>{if($('k_bk').value.trim())$('k_bt').value='k'};$('k_bt').onchange=()=>{if($('k_bt').value==='p')$('k_bk').value=''};$('k_bf').onchange=()=>{$('k_bk').value='';$('k_bt').value='p'};$('sk_txt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))skRun()};
 async function renderMyPage(){
  if(await GR.needLogin()){$('my_body').classList.add('hide');$('my_gate').innerHTML=GR.loginHTML();return}
  $('my_gate').innerHTML='';$('my_body').classList.remove('hide');
@@ -917,13 +955,14 @@ kLk=(u,t)=>kH(u)?`<a href="${esc(kH(u))}" target="_blank" rel="noopener">${t}</a
 const kOk=()=>!!(window.CONFIG||{}).supabaseUrl;
 async function kJ(u,o={}){const C=window.CONFIG||{},r=await fetch(C.supabaseUrl+'/functions/v1/'+PF,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify({u,m:o.method||'GET',b:o.body?JSON.parse(o.body):null})}),j=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok||j.error)throw Error(j.error||'HTTP '+r.status);return j}
 const kC=o=>kJ(CB+'?'+kQ({svcType:'api',contentType:'json',...o})).then(d=>kA(d.dataSearch&&d.dataSearch.content));
-async function kBk(o){const d=await kJ(LB+o.p+'?'+kQ({format:'json',pageNo:1,pageSize:BP,...o.q}));return kA(d.response&&d.response.docs).map(x=>x.doc||x)}
+const dg=(o,k,a=[])=>{if(o&&typeof o=='object')for(const[x,v]of Object.entries(o))x===k?kA(v).forEach(y=>a.push(y)):dg(v,k,a);return a};
+async function bR(p,q){const d=await kJ(LB+p+'?'+kQ({format:'json',...q})),r=d.response||d;if(r.error)throw Error('도서관 정보나루: '+r.error);return r}
+async function kBk(o){return dg(await bR(o.p,{pageNo:1,pageSize:BP,...o.q}),'docs').map(x=>x.doc||x.book||x)}
 function kK(_,i){if(kOk())return 0;$(i).innerHTML=kE('config.js에 Supabase 정보를 입력하세요.');return 1}
-const kBt=(L,rk)=>L.length?`<div style="overflow-x:auto"><table><tr><th>${rk?'순위':'번호'}</th><th>도서명</th><th>저자명</th><th>출판사</th><th>출판년도</th><th>ISBN</th><th>대출횟수</th></tr>${L.map((b,i)=>`<tr><td>${esc(rk&&b.ranking||i+1)}</td><td>${b.isbn13?`<a href="https://search.shopping.naver.com/book/search?query=${esc(b.isbn13)}" target="_blank" rel="noopener">${esc(b.bookname??'')}</a>`:esc(b.bookname??'')}</td><td>${esc(b.authors??'')}</td><td>${esc(b.publisher??'')}</td><td>${esc(b.publication_year??'')}</td><td>${esc(b.isbn13??'')}</td><td>${b.loan_count!=null?esc(b.loan_count):'-'}</td></tr>`).join('')}</table></div>`:'<p class="muted">도서 없음</p>';
 
 Object.keys(SG).forEach(k=>$('k_sg').add(new Option(k,SG[k])));
 $('k_rm').innerHTML=Object.keys(RM).map(k=>`<label><input type="checkbox" value="${esc(k)}">${esc(k)}</label>`).join('');
-Object.keys(BM).forEach(k=>$('k_bf').add(new Option(k)));
+Object.keys(BM).forEach(k=>$('k_bf').add(new Option(k)));Object.keys(RB).forEach(k=>$('k_br').add(new Option(k,RB[k])));$('k_br').value=LS.get('bReg','11');$('k_br').onchange=()=>LS.set('bReg',$('k_br').value);
 TS.forEach((t,i)=>$('k_ts').add(new Option(t.n,i)));
 function kIn(){const S=k=>[...new Set(ADM.map(a=>a[k]))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'));S('group').forEach(x=>$('k_gg').add(new Option(x)));S('major').forEach(x=>$('k_gm').add(new Option(x)));
  $('k_src').innerHTML=window._admErr?'<div class="notice" style="margin-bottom:16px;border-left-color:var(--bad);background:var(--bad-soft)"><b>입결 데이터를 불러오지 못했습니다.</b> data/admissions.json 경로를 확인하세요.</div>':`<div class="notice" style="margin-bottom:16px">${ADM.length.toLocaleString()}개 모집단위 · ${Math.min(...ADM.map(a=>a.year))}~${Math.max(...ADM.map(a=>a.year))}학년도 수시 결과(모집단위별 최신 연도) · 출처: ${esc(ADM[0].source)}. 대학 발표 자료를 정리한 참고용이며 실제 요강과 다를 수 있습니다.</div>`;
@@ -944,7 +983,7 @@ async function mView(q){const o=$('k_md');o.classList.remove('hide');o.innerHTML
  try{const d=(await kC({svcCode:'MAJOR_VIEW',gubun:'univ_list',majorSeq:q}))[0];if(!d)throw Error('상세 정보 없음');
   kM=kF(d.university).map(u=>({n:kT(u.schoolName),c:kT(u.campus_nm),r:kT(u.area),l:kT(u.schoolURL),m:kT(u.majorName)}));
   const g=[...new Set(kM.map(u=>u.r))].filter(Boolean).sort(),li=(a,f)=>a.length?`<ul>${a.map(f).join('')}</ul>`:'<p class="muted">-</p>',v=x=>esc(kT(x))||'-';
-  o.innerHTML=`<h2>${v(d.major)}</h2><p>${v(d.summary)}</p>
+  o.innerHTML=`<h2>${v(d.major)}</h2><p><button class="btn ghost sm" onclick='bGo(${bJ(mC(d.major)||kT(d.major))})'>관련 도서</button></p><p>${v(d.summary)}</p>
   <div class="kv"><div>취업률</div><div>${v(d.employment)}</div><div>졸업 후 임금</div><div>${v(d.salary)}</div><div>흥미·적성</div><div>${v(d.interest)}</div><div>학과 특성</div><div>${v(d.property)}</div><div>관련 직업</div><div>${v(d.job)}</div><div>관련 자격</div><div>${v(d.qualifications)}</div></div>
   <h3>관련 고교 선택 과목 (2022 개정)</h3>${li(kF(d.relate_subject_2022),x=>`<li><b>${v(x.subject_name)}</b> ${v(x.subject_description)}</li>`)}
   ${(()=>{const c=mC(d.major),L=c.length>1?SB.filter(x=>{const e=mC(x.unit);return e.length>1&&(e.includes(c)||c.includes(e))}):[];return L.length?`<h3>대학별 핵심·권장 과목 (${L.length}곳)</h3>${sbT(L.slice(0,30),1)}`:''})()}
@@ -1012,15 +1051,50 @@ async function iFromMy(){const o=$('k_go');
   o.innerHTML=`<p class="muted">${termLabel(v.t)} 평균 ${v.v}등급(${last.sys}등급제)을 불러왔습니다.</p>`}
  catch(e){o.innerHTML=kE(e.message)}}
 
-const bN=x=>+String(x??'').replace(/[^\d]/g,'')||0;
-async function bRun(){const o=$('k_bo');if(kK(0,'k_bo'))return;const f=BM[$('k_bf').value],k=$('k_bk').value.trim(),kw=$('k_bt').value==='k'||!!k;if(k)$('k_bt').value='k';o.innerHTML=kL;
- try{if(!kw){o.innerHTML=kBt(await kBk({p:'loanItemSrch',q:{startDt:kD(BD),endDt:kD(1),age:BA,...(f[1]?{dtl_kdc:f[1]}:{kdc:f[0]})}}),1);return}
-  const q=k||f[2],S=w=>Promise.all([{keyword:w},{title:w}].map(x=>kBk({p:'srchBooks',q:{...x,sort:BS,order:'desc',pageSize:BP*3}}).catch(()=>[]))).then(a=>a.flat()),
-  M=L=>{const m=new Map();L.forEach(b=>{const id=b.isbn13||b.bookname;if(id&&!m.has(id))m.set(id,b)});return[...m.values()].sort((a,b)=>bN(b.loan_count)-bN(a.loan_count)).slice(0,BP)};
-  let L=M(await S(q)),nt='';
-  if(!L.length&&/\s/.test(q)){L=M((await Promise.all(q.split(/\s+/).filter(Boolean).map(S))).flat());if(L.length)nt=`<p class="muted">"${esc(q)}" 전체와 일치하는 도서가 없어 단어별로 검색했습니다.</p>`}
-  o.innerHTML=L.length?nt+`<p class="muted">"${esc(q)}" 키워드·제목 검색 · 대출 많은 순</p>`+kBt(L,0):kE(`"${q}" 검색 결과가 없습니다. 더 짧거나 일반적인 단어로 검색해 보세요.`)}
+/* ---------- 진로 도서 (도서관 정보나루) ---------- */
+const bN=x=>+String(x??'').replace(/[^\d]/g,'')||0,
+bX=/만화|코믹|웹툰|그래픽\s?노블|학습지|문제집|기출|교재|워크북|수능|EBS|모의고사|단어장|개념원리|자이스토리|마더텅|Why\?|탐험대|흔한남매|자격증|기능사|필기|실기|토익|토플|TOEIC|컬러링|스티커/i,
+bT=b=>String(b.bookname||'').replace(/\s*[:=(\[].*$/,'').replace(/\s*(제?\s?\d+\s?(권|부|편|화)?|[ⅠⅡⅢⅣⅤ]+|[상중하]권?)\s*$/,'').replace(/\s+/g,''),
+bU=(L,x)=>{const s=new Set,t=new Set;return L.filter(b=>{if(!b||!b.bookname||x&&(bX.test(b.bookname)||/^657/.test(b.class_no||'')))return 0;const k=b.isbn13,n=bT(b);if(k&&s.has(k)||t.has(n))return 0;k&&s.add(k);t.add(n);return 1})},
+bO=L=>[...L].sort((a,b)=>bN(b.loan_count)-bN(a.loan_count)),
+bJ=s=>JSON.stringify(String(s)).replace(/'/g,'&#39;');
+let BK=[];
+function bC(b,rk){const i=BK.push(b)-1,u='https://search.shopping.naver.com/book/search?query='+encodeURIComponent(b.isbn13||b.bookname),im=String(b.bookImageURL||'').replace(/^http:/,'https:');
+ return `<div class="bk">${im?`<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'bki'}))">`:'<span class="bki"></span>'}<div class="bd"><b>${rk?rk+'. ':''}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(b.bookname)}</a></b><div class="muted" style="font-size:13px">${esc([b.authors,b.publisher,b.publication_year].filter(Boolean).join(' · '))}${bN(b.loan_count)?' · 대출 '+bN(b.loan_count).toLocaleString()+'회':''}</div>${b.isbn13?`<div style="margin-top:6px"><button class="btn ghost sm" onclick="bDt(${i})">상세·비슷한 책</button> <button class="btn ghost sm" onclick="bLb(${i})">소장 도서관</button></div><div class="bkd hide" id="bkd${i}"></div><div class="bkd hide" id="bkl${i}"></div>`:''}</div></div>`}
+const bLs=(h,L,rk)=>`<h3>${h}</h3>`+(L.length?L.map((b,j)=>bC(b,rk?j+1:0)).join(''):'<p class="muted">해당 도서 없음</p>');
+async function bS(w,n){const E=[],R=await Promise.all([{keyword:w},{title:w}].map(o=>kBk({p:'srchBooks',q:{...o,sort:BS,order:'desc',pageSize:n}}).catch(e=>(E.push(e),[]))));if(E.length===2)throw E[0];return R.flat()}
+async function bRun(){const o=$('k_bo');if(kK(0,'k_bo'))return;const fn=$('k_bf').value,f=BM[fn],k=$('k_bk').value.trim(),x=$('k_bx').checked;if(k)$('k_bt').value='k';o.innerHTML=kL;BK=[];
+ try{if($('k_bt').value==='k'){const q=k||f[2].split(';')[0];let L=bU(bO(await bS(q,BP*3)),x),nt='';
+   if(!L.length&&/\s/.test(q)){L=bU(bO((await Promise.all(q.split(/\s+/).map(w=>bS(w,BP*2)))).flat()),x);if(L.length)nt=`<p class="muted">"${esc(q)}" 전체와 맞는 도서가 없어 단어별로 찾았습니다.</p>`}
+   o.innerHTML=L.length?nt+bLs(`"${esc(q)}" 검색 결과 <small class="muted">대출 많은 순</small>`,L.slice(0,BP)):kE(`"${q}" 검색 결과가 없습니다. 더 짧거나 일반적인 단어로 검색해 보세요.`);return}
+  const W=f[2].split(';'),P={startDt:kD(BD),endDt:kD(1),pageSize:50,...(f[1]?{dtl_kdc:f[1]}:{kdc:f[0]})},
+  [A,K]=await Promise.all([kBk({p:'loanItemSrch',q:{...P,age:BA}}).catch(e=>e),Promise.all(W.map(w=>bS(w,20).catch(()=>[]))).then(a=>a.flat())]);
+  let a=A instanceof Error?[]:bU(A,x),nt='',hd='청소년이 많이 빌린 분야 도서';
+  if(!a.length&&!(A instanceof Error)){a=bU(await kBk({p:'loanItemSrch',q:P}).catch(()=>[]),x);if(a.length)hd='많이 빌린 분야 도서 <small class="muted">청소년 자료 부족 · 전체 연령</small>'}
+  const s=new Set(a.map(b=>b.isbn13)),b=bU(bO(K),x).filter(y=>!s.has(y.isbn13));
+  if(!a.length&&!b.length){o.innerHTML=kE(A instanceof Error?A.message:'도서를 찾지 못했습니다. 키워드 검색을 이용해 보세요.');return}
+  o.innerHTML=`<p class="muted">${esc(fn)} · 최근 ${BD}일 공공도서관 대출 기준${x?' · 학습만화·문제집·수험서 제외':''}</p>`+nt+bLs(hd,a.slice(0,BP),1)+bLs(`분야 키워드 도서 <small class="muted">${W.map(esc).join(', ')}</small>`,b.slice(0,BP))}
  catch(e){o.innerHTML=kE(e.message)}}
+async function bDt(i){const b=BK[i],o=$('bkd'+i);if(!o.classList.toggle('hide')&&o.dataset.d)return;if(o.classList.contains('hide'))return;o.dataset.d=1;o.innerHTML=kL;
+ const[D,K,R]=await Promise.allSettled([bR('srchDtlList',{isbn13:b.isbn13,loaninfoYN:'Y'}),bR('keywordList',{isbn13:b.isbn13,additionalYN:'N'}),bR('recommandList',{isbn13:b.isbn13,type:'mania'})]),v=s=>s.status==='fulfilled'?s.value:null;
+ if(!v(D)&&!v(K)&&!v(R)){o.innerHTML=kE(D.reason.message);o.dataset.d='';return}
+ const bk=v(D)&&dg(v(D),'book')[0]||{},ds=String(bk.description||'').replace(/<[^>]+>/g,'').replace(/&[#\w]+;/g,' ').trim(),
+ ag=v(D)?dg(v(D),'ageResult').map(x=>x.age||x).filter(x=>x&&x.name).sort((a,c)=>bN(c.loanCnt)-bN(a.loanCnt)).slice(0,3):[],
+ kw=v(K)?dg(v(K),'item').map(x=>x.item||x).filter(x=>x&&x.word).sort((a,c)=>+c.weight-+a.weight).slice(0,12):[],
+ rc=v(R)?bU(dg(v(R),'book').map(x=>x.book||x),$('k_bx').checked).filter(y=>y.isbn13!==b.isbn13).slice(0,5):[];
+ o.innerHTML=(ds?`<p style="margin-top:0">${esc(ds.slice(0,400))}${ds.length>400?'…':''}</p>`:'')+(bk.class_nm?`<p class="muted">분류: ${esc(bk.class_nm)}</p>`:'')+(ag.length?`<p class="muted">많이 빌린 연령: ${ag.map(a=>esc(a.name)+' '+bN(a.loanCnt).toLocaleString()+'회').join(', ')}</p>`:'')
+ +(kw.length?`<div><b style="font-size:13px">핵심 키워드</b> <small class="muted">누르면 검색</small><div>${kw.map(w=>`<button class="chip" onclick='bQ(${bJ(w.word)})'>${esc(w.word)}</button>`).join('')}</div></div>`:'')
+ +(rc.length?`<div style="margin-top:10px"><b style="font-size:13px">이 책을 즐겨 읽은 사람이 빌린 책</b>${rc.map(y=>bC(y)).join('')}</div>`:'')||'<p class="muted">상세 정보가 없습니다.</p>'}
+async function bLb(i){const b=BK[i],o=$('bkl'+i),r=$('k_br');if(o.classList.toggle('hide'))return;o.innerHTML=kL;
+ try{const L=dg(await bR('libSrchByBook',{isbn:b.isbn13,region:r.value,pageNo:1,pageSize:20}),'lib').map(x=>x.lib||x).filter(x=>x&&x.libName);
+  o.innerHTML=`<p class="muted" style="margin-top:0">${esc(r.options[r.selectedIndex].text)} 소장 도서관 ${L.length}곳${L.length>=20?' (20곳까지 표시)':''} · 대출 가능 여부는 도서관 홈페이지에서 확인하세요.</p>`+(L.length?'<ul>'+L.map(l=>`<li>${kH(l.homepage)?`<a href="${esc(kH(l.homepage))}" target="_blank" rel="noopener">${esc(l.libName)}</a>`:esc(l.libName)} <span class="muted">${esc(l.address||'')}</span></li>`).join('')+'</ul>':'')}
+ catch(e){o.innerHTML=kE(e.message)}}
+function bQ(w){$('k_bk').value=w;$('k_bt').value='k';bRun();$('k_bo').scrollIntoView({behavior:'smooth'})}
+function bGo(q){go('career');document.querySelector('[data-s=k4]').click();bQ(q)}
+async function bMk(){const o=$('k_bm');if(kK(0,'k_bm'))return;o.innerHTML=kL;const d=new Date();d.setDate(1);let L=[],m,er;
+ for(let t=0;t<2&&!L.length;t++){d.setMonth(d.getMonth()-1);m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  try{L=dg(await bR('monthlyKeywords',{month:m}),'keyword').map(x=>x.keyword||x).filter(x=>x&&x.word)}catch(e){er=e}}
+ o.innerHTML=L.length?`<p class="muted">${m} 이달의 키워드 (대출 급상승 도서 기준) · 누르면 검색</p><div>${L.slice(0,20).map(w=>`<button class="chip" onclick='bQ(${bJ(w.word)})'>${esc(w.word)}</button>`).join('')}</div>`:kE(er?er.message:'이달의 키워드가 없습니다.')}
 
 let kZ=null;
 async function tLd(){if(kK(0,'k_tq'))return;const o=$('k_tq'),t=TS[$('k_ts').value];o.innerHTML=kL;$('k_to').innerHTML='';
