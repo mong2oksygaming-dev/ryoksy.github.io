@@ -170,8 +170,8 @@ article p{font-size:16.5px;line-height:1.95;margin:0 0 18px;color:#262626}
 .scale span{flex:1;text-align:center;font-size:12px;padding:7px 0;border-right:1px solid var(--k)}.scale span:last-child{border-right:0}
 .scale span.on{background:var(--k);color:#fff}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
-.no-contest .ft-contest{display:none!important}
-.no-contest .facts{grid-template-columns:repeat(3,1fr)}
+.ft-off{display:none!important}
+.facts{grid-template-columns:repeat(var(--fc,4),1fr)}
 .facts div{padding:30px 28px 30px 0}
 .facts div+div{padding-left:28px;border-left:1px solid var(--line)}
 .facts b{display:block;font-size:15px;color:var(--k);margin-bottom:4px}
@@ -249,7 +249,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px;margin-top:16px}
  .hero h1{font-size:36px}
  .figure{border-left:0;border-top:1px solid var(--line);padding:32px 0 0}
  .figure .num{font-size:72px}
- .facts,.no-contest .facts{grid-template-columns:1fr 1fr}.facts div{padding:22px 16px 22px 0!important;border-left:0!important}
+ .facts{grid-template-columns:1fr 1fr}.facts div{padding:22px 16px 22px 0!important;border-left:0!important}
  .facts div:nth-child(even){padding-left:16px!important;border-left:1px solid var(--line)!important}
  .facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
  .sec{grid-template-columns:1fr;gap:28px;padding:48px 0}
@@ -333,7 +333,7 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
    <button data-t="calc">성적 계산기</button>
    <button data-t="saeng">생기부 도우미</button>
    <button data-t="career">진로·진학</button>
-   <button data-t="contest" class="ft-contest">대회·제도</button>
+   <button data-t="contest">대회·제도</button>
    <button data-t="my">마이페이지</button>
    <div class="sidefoot"><b>내 상태</b><span class="ustate">비회원</span><br><a class="adm admin-only hide" href="admin.html">운영자 화면 →</a></div>
   </nav>
@@ -349,7 +349,7 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
   <div>
    <div class="kicker">FOR THE 2028 ADMISSIONS</div>
    <h1>입시의 방향을<br>숫자와 근거로<br>정리합니다.</h1>
-   <p>내신 평균 등급 계산, 생기부 바이트 확인, 진로·진학 정보<span class="ft-contest">, 대회와 지원 제도</span>까지. 고등학생을 위한 입시 도구를 모두 무료로 제공합니다.</p>
+   <p><span id="heroTxt">내신 평균 등급 계산, 생기부 바이트 확인, 진로·진학 정보, 대회와 지원 제도까지.</span> 고등학생을 위한 입시 도구를 모두 무료로 제공합니다.</p>
    <div class="cta"><button class="btn" onclick="go('calc')">내신 등급 계산</button><button class="btn ghost" onclick="go('career')">진로·진학</button></div>
   </div>
   <div class="figure">
@@ -360,9 +360,9 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
   </div>
  </div>
  <div class="facts">
-  <div><b>단위수 반영</b><span>과목별 평균 등급을 바로 계산합니다</span></div>
-  <div><b>나이스 바이트 기준</b><span>남은 바이트를 실시간으로</span></div>
-  <div><b>진로·진학 정보</b><span>커리어넷·도서관 정보나루 연동</span></div>
+  <div class="ft-calc"><b>단위수 반영</b><span>과목별 평균 등급을 바로 계산합니다</span></div>
+  <div class="ft-saeng"><b>나이스 바이트 기준</b><span>남은 바이트를 실시간으로</span></div>
+  <div class="ft-career"><b>진로·진학 정보</b><span>커리어넷·도서관 정보나루 연동</span></div>
   <div class="ft-contest"><b>마감일 순 정렬</b><span>대회와 제도를 마감 임박순으로</span></div>
  </div>
  <div class="sec">
@@ -370,11 +370,11 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
   <div class="svc">
    <a onclick="go('calc')"><span class="no">01</span><h3>성적 계산기</h3><p>석차로 등급 환산, 단위수 반영 평균, 목표 등급 역산, 기록 저장</p><span class="ar"></span></a>
    <a onclick="go('saeng')"><span class="no">02</span><h3>생기부 도우미</h3><p>나이스 바이트 계산, 바이트 기준 직접 설정</p><span class="ar"></span></a>
-   <a class="ft-contest" onclick="go('contest')"><span class="no">03</span><h3>대회·제도</h3><p>학생 대상 대회와 지원 제도, 생기부 기재 가능 여부까지</p><span class="ar"></span></a>
+   <a onclick="go('contest')"><span class="no">03</span><h3>대회·제도</h3><p>학생 대상 대회와 지원 제도, 생기부 기재 가능 여부까지</p><span class="ar"></span></a>
    <a onclick="go('career')"><span class="no">04</span><h3>진로·진학</h3><p>학과 추천·대학 비교, 등급별 입결, 진로 도서, 적성 검사</p><span class="ar"></span></a>
   </div>
  </div>
- <div class="closing"><div><h2>시험이 끝났다면, 등급부터.</h2><p>과목별 등급과 단위수만 입력하면 바로 계산됩니다.</p></div><button class="btn" onclick="go('calc')">계산하러 가기</button></div>
+ <div class="closing ft-calc"><div><h2>시험이 끝났다면, 등급부터.</h2><p>과목별 등급과 단위수만 입력하면 바로 계산됩니다.</p></div><button class="btn" onclick="go('calc')">계산하러 가기</button></div>
 </section>
 
 <!-- ========== 성적 계산기 ========== -->
@@ -907,12 +907,16 @@ async function saveAvg(){const L=window._lastAvg,sys=+$('gs_sys').value,t=readTe
 
 /* 마이페이지 */
 let MY={recs:[],sys:null,cmp:''};
-const _go=go;go=function(t){if(t==='contest'&&NC())t='home';_go(t);if(t==='my')renderMyPage()};
+const _go=go;go=function(t){if(OFF(t))t='home';_go(t);if(t==='my')renderMyPage()};
 /* 기능 on/off (운영자 화면 설정, 캐시: localStorage ipsi_ft) */
-const NC=()=>document.body.classList.contains('no-contest');
-function applyFeat(f){f=f||{};const off=f.contest===false;document.body.classList.toggle('no-contest',off);LS.set('ipsi_ft',f);
- [...document.querySelectorAll('.svc a')].filter(a=>getComputedStyle(a).display!=='none').forEach((a,i)=>a.querySelector('.no').textContent=String(i+1).padStart(2,'0'));
- if(off&&$('contest').classList.contains('on'))go('home')}
+const FTS=['calc','saeng','career','contest','my'],FOFF=new Set(),OFF=t=>FOFF.has(t);
+const HT={calc:'내신 평균 등급 계산',saeng:'생기부 바이트 확인',career:'진로·진학 정보',contest:'대회와 지원 제도'};
+function applyFeat(f){f=f||{};LS.set('ipsi_ft',f);FOFF.clear();FTS.forEach(t=>{if(f[t]===false)FOFF.add(t)});
+ FTS.forEach(t=>document.querySelectorAll(`#nav button[data-t="${t}"],#home [onclick^="go('${t}')"],.ft-${t}`).forEach(e=>e.classList.toggle('ft-off',OFF(t))));
+ const h=Object.keys(HT).filter(t=>!OFF(t)).map(t=>HT[t]);$('heroTxt').textContent=h.length?h.join(', ')+'까지.':'';
+ const fc=document.querySelectorAll('.facts>div:not(.ft-off)').length;document.querySelector('.facts').style.setProperty('--fc',fc||1);
+ [...document.querySelectorAll('.svc a:not(.ft-off)')].forEach((a,i)=>a.querySelector('.no').textContent=String(i+1).padStart(2,'0'));
+ const c=document.querySelector('.tab.on');if(c&&OFF(c.id))go('home')}
 applyFeat(LS.get('ipsi_ft',{}));
 const route=()=>{const t=location.hash.slice(1);if(t&&t!=='policy'&&CR[t]&&!$(t).classList.contains('on'))go(t)};
 window.addEventListener('hashchange',route);window.addEventListener('load',route);
@@ -925,7 +929,7 @@ function qGo(x){const i=$('q');$('qr').classList.add('hide');i.value='';i.blur()
  if(x.g==='policy')return showPolicy(x.b);go(x.g);if(x.b)document.querySelector(`[data-s=${x.b}]`).click()}
 function qShow(){const v=$('q').value.trim().toLowerCase(),o=$('qr');QA=-1;if(!v){o.classList.add('hide');return}
  const w=v.split(/\s+/),f=x=>w.every(t=>(x.l+' '+(x.k||'')).toLowerCase().includes(t));
- QR=[...QI.filter(x=>!x.t&&f(x)&&!(x.g==='contest'&&NC())),...QI.filter(x=>x.t&&x.l.toLowerCase().startsWith(v)),...QI.filter(x=>x.t&&!x.l.toLowerCase().startsWith(v)&&f(x))].slice(0,QN);
+ QR=[...QI.filter(x=>!x.t&&f(x)&&!OFF(x.g)),...QI.filter(x=>x.t&&!OFF('career')&&x.l.toLowerCase().startsWith(v)),...QI.filter(x=>x.t&&!OFF('career')&&!x.l.toLowerCase().startsWith(v)&&f(x))].slice(0,QN);
  o.innerHTML=QR.length?QR.map((x,i)=>`<button data-i="${i}">${esc(x.l)}<small>${esc(x.h)}</small></button>`).join(''):'<p>검색 결과가 없습니다.</p>';o.classList.remove('hide')}
 $('q').oninput=qShow;$('q').onfocus=qShow;
 $('q').onkeydown=e=>{const B=[...$('qr').querySelectorAll('button')];
