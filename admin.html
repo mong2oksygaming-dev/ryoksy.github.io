@@ -209,7 +209,7 @@ const norm=s=>s.replace(/[\s()\[\]·,.\-_'"]/g,'').replace(/제?\d+회/g,'').rep
 const C=window.CONFIG||{};
 const LIVE=!!(C.supabaseUrl&&C.supabaseAnonKey);
 const RECS=['기재 불가 (교외 대회)','교내 대회만 기재 가능','해당 없음','확인 필요'];
-const FIELDS=['과학','SW·AI','인문·사회','예술','장학·지원'],TARGETS=['고등학생','중학생','대학생'];
+const FIELDS=['수학','물리','화학','생명과학','지구과학·천문','과학','SW·AI','공학·로봇','의약·보건','환경·에너지','인문·사회','예술','장학·지원'],TARGETS=['고등학생','중학생','대학생'];
 
 /* ---------- 공통 UI ---------- */
 function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3000)}
