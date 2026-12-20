@@ -6,57 +6,62 @@
 <meta name="robots" content="noindex,nofollow">
 <title>운영자 · 입시나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{
- --k:#111;--tx:#1d1d1f;--sub:#6e6e73;--mute:#a1a1a6;--line:#e7e7e4;--line2:#d4d4d0;--bg:#f7f7f5;--paper:#fff;--soft:#f1f1ee;--head:#fafaf9;
+ --k:#111;--tx:#1a1a1a;--sub:#6b6b6b;--mute:#9a9a9a;--line:#e5e5e2;--line2:#cfcfcb;--bg:#fafaf8;--paper:#fff;--soft:#f3f3f0;--head:#fafaf8;--serif:'Noto Serif KR',serif;
  --accent:#34557a;--accent-soft:#eef2f7;--ok:#2f6b4f;--ok-soft:#edf4f0;--warn:#8f6420;--warn-soft:#f7f1e5;--bad:#9b3b3b;--bad-soft:#f8eeee
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.7;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 ::selection{background:var(--accent);color:#fff}
 
 /* 헤더 */
-header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
-.hin{max-width:1280px;margin:0 auto;height:60px;padding:0 32px;display:flex;align-items:center;gap:44px}
+header{position:sticky;top:0;z-index:40;background:rgba(250,250,248,.94);border-bottom:1px solid var(--line)}
+.hin{max-width:1240px;margin:0 auto;height:72px;padding:0 48px;display:flex;align-items:center;gap:56px}
 .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0}
-.brand b{font-family:'Noto Serif KR',serif;font-size:18px;letter-spacing:-.02em;color:var(--k)}
-.brand .tag{font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--accent);background:var(--accent-soft);padding:3px 7px;border-radius:4px}
-nav{display:flex;gap:30px;height:100%;flex:1}
-nav button{position:relative;height:100%;border:0;background:none;padding:0;font:inherit;font-size:14px;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:color .15s}
+.brand{cursor:pointer;text-decoration:none}
+.brand b{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--k)}
+.brand .tag{font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--accent);background:var(--accent-soft);padding:3px 7px;border-radius:0}
+nav{display:flex;gap:34px;height:100%;flex:1}
+nav button{position:relative;height:100%;border:0;background:none;padding:0;font:inherit;font-size:14.5px;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:color .15s}
 nav button:hover{color:var(--k)}
 nav button.on{color:var(--k);font-weight:600}
 nav button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--k)}
-.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--soft);color:var(--sub);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:0;background:var(--soft);color:var(--sub);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .cnt.hot{background:var(--accent);color:#fff}
-.navhead,.burger,.dim{display:none}
-.who{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--sub);white-space:nowrap;flex-shrink:0}
+.navhead,.sidefoot,.burger,.dim{display:none}
+.who{display:flex;align-items:center;gap:18px;font-size:13px;color:var(--sub);white-space:nowrap;flex-shrink:0}
 .linkbtn{border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .linkbtn:hover{color:var(--k)}
+.site{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--k);border:1px solid var(--k);padding:5px 12px;white-space:nowrap;text-decoration:none}.site:hover{background:var(--k);color:#fff}
 .demo{background:var(--accent-soft);color:var(--accent);font-size:13px;text-align:center;padding:9px 16px;border-bottom:1px solid #dde4ee}
 
 /* 본문 */
-main{max-width:1280px;margin:0 auto;padding:36px 32px 88px}
-.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:24px}
-.ph h1{font-size:24px;font-weight:700;letter-spacing:-.03em;color:var(--k);margin:0 0 4px}
+main{max-width:1240px;margin:0 auto;padding:12px 48px 96px}
+.topbar{max-width:1240px;margin:0 auto;padding:28px 48px 0}
+.crumb{font-size:12px;letter-spacing:.08em;color:var(--mute)}.crumb b{color:var(--k);font-weight:600}
+.crumb a{text-decoration:none}.crumb a:hover{color:var(--k)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:28px 0 32px;border-bottom:1px solid var(--k);margin-bottom:32px}
+.ph h1{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1.3;letter-spacing:-.03em;color:var(--k);margin:0 0 6px}
 .ph p{margin:0;color:var(--sub);max-width:640px}
 .ph .date{font-size:12.5px;color:var(--mute);white-space:nowrap}
 
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:24px;overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border:1px solid var(--line);border-radius:2px;margin-bottom:24px;overflow:hidden}
 .kpi{padding:18px 24px 20px;border:0;border-right:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:background .15s}
 .kpi:last-child{border-right:0}
 .kpi:hover{background:#fbfbfa}
 .kpi .l{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--sub)}
 .kpi .l i{width:6px;height:6px;border-radius:50%;background:var(--line2)}
 .kpi.need .l i{background:var(--accent)}
-.kpi .n{font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--k);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .n{font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:-.03em;color:var(--k);margin-top:2px;font-variant-numeric:tabular-nums}
 .kpi .n small{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px}
 .kpi.on{box-shadow:inset 0 -2px 0 var(--k)}
 
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:2px;overflow:hidden}
 .toolbar{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .toolbar .t{font-weight:600;color:var(--k);margin-right:auto}
 .toolbar .t span{color:var(--mute);font-weight:500;margin-left:6px}
@@ -74,25 +79,22 @@ tr.leaving{opacity:0}
 a.ttl:hover{text-decoration:underline;text-underline-offset:3px}
 .sm{font-size:12.5px;color:var(--sub);margin-top:3px;max-width:460px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:4px;background:var(--soft);color:var(--sub);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:3px;background:var(--soft);color:var(--sub);white-space:nowrap}
 .chip.accent{background:var(--accent-soft);color:var(--accent)}
 .chip.ok{background:var(--ok-soft);color:var(--ok)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
 .chip.bad{background:var(--bad-soft);color:var(--bad)}
-.flags{list-style:none;margin:0;padding:0}
-.flags li{display:flex;gap:8px;align-items:baseline;font-size:13px;margin:2px 0}
-.flags li:before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--warn);transform:translateY(-1px)}
 
-input,select,textarea{width:100%;font:inherit;font-size:13.5px;color:var(--k);background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;transition:border-color .15s,box-shadow .15s}
+input,select,textarea{width:100%;font:inherit;font-size:13.5px;color:var(--k);background:var(--paper);border:1px solid var(--line2);border-radius:0;padding:9px 12px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:88px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(52,85,122,.12)}
 input[type=checkbox]{width:auto;accent-color:var(--k);margin:0 6px 0 0;vertical-align:-2px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--k);background:var(--k);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:0;border:1px solid var(--k);background:var(--k);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .btn:hover{background:#000}
-.btn.o{background:var(--paper);color:var(--k);border-color:var(--line2)}.btn.o:hover{border-color:var(--k)}
+.btn.o{background:transparent;color:var(--k);border-color:var(--k)}.btn.o:hover{background:var(--k);color:#fff}
 .btn.d{background:var(--paper);color:var(--bad);border-color:#e6cccc}.btn.d:hover{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn.lg{height:42px;padding:0 20px;font-size:14px}
+.btn.lg{height:46px;padding:0 26px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:6px;justify-content:flex-end}
 
@@ -105,9 +107,15 @@ input[type=checkbox]{width:auto;accent-color:var(--k);margin:0 6px 0 0;vertical-
 .f label{font-size:12px;font-weight:600;color:var(--sub)}
 .formfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;border-top:1px solid var(--line);background:var(--head)}
 .formfoot label{font-size:13px;color:var(--tx);cursor:pointer}
+.set{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 24px;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set b{display:block;color:var(--k);font-size:15px}.set p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.sw{position:relative;flex:0 0 46px;width:46px;height:26px;border:0;padding:0;background:var(--line2);cursor:pointer;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;transition:transform .2s}
+.sw.on{background:var(--k)}.sw.on:after{transform:translateX(20px)}.sw:disabled{opacity:.5;cursor:default}
 
-.login{max-width:400px;margin:72px auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:36px}
-.login h1{font-size:21px;margin:0 0 6px;letter-spacing:-.03em;color:var(--k)}
+.login{max-width:440px;margin:56px auto;background:var(--paper);border:1px solid var(--line);border-radius:0;padding:36px}
+.login h1{font-family:var(--serif);font-size:22px;margin:0 0 6px;letter-spacing:-.03em;color:var(--k)}
 .login p{margin:0 0 24px;color:var(--sub)}
 .login .f{margin-bottom:14px}
 .login .btn{width:100%}
@@ -115,32 +123,36 @@ input[type=checkbox]{width:auto;accent-color:var(--k);margin:0 6px 0 0;vertical-
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--soft);padding:2px 6px;border-radius:4px;word-break:break-all}
 
 .toasts{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:90}
-.toast{background:var(--k);color:#fff;padding:11px 16px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.14);transition:opacity .3s,transform .3s}
+.toast{background:var(--k);color:#fff;padding:11px 16px;border-radius:0;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.14);transition:opacity .3s,transform .3s}
 .toast.err{background:var(--bad)}
 .toast.out{opacity:0;transform:translateY(6px)}
 .modal-bg{position:fixed;inset:0;background:rgba(17,17,17,.32);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80}
-.modal{background:var(--paper);border-radius:12px;max-width:420px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
-.modal h3{margin:0 0 8px;font-size:17px;color:var(--k)}
+.modal{background:var(--paper);border-radius:0;max-width:420px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.modal h3{margin:0 0 8px;font-family:var(--serif);font-size:18px;color:var(--k)}
 .modal p{margin:0 0 22px;color:var(--sub)}
 .hide{display:none!important}
 
-@media(max-width:1100px){.who .em{display:none}nav{gap:22px}.hin{gap:28px}}
-@media(max-width:860px){
- .hin{height:56px;padding:0 18px;gap:12px}
- .burger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:26px;height:36px;border:0;background:none;padding:0;cursor:pointer}
+@media(max-width:1180px){.who .em{display:none}nav{gap:24px}.hin{gap:36px}}
+@media(max-width:900px){
+ .hin{height:60px;padding:0 20px;gap:14px}
+ .burger{display:flex;flex-direction:column;justify-content:center;gap:6px;width:28px;height:40px;border:0;background:none;padding:0;cursor:pointer}
  .burger span{display:block;height:1.5px;background:var(--k)}
  .who{margin-left:auto}
- nav{position:fixed;top:0;left:0;bottom:0;width:272px;height:100vh;height:100dvh;flex-direction:column;gap:0;background:var(--paper);padding:20px 22px;border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .25s ease;z-index:60}
+ nav{position:fixed;top:0;left:0;bottom:0;width:280px;height:100vh;height:100dvh;flex-direction:column;gap:0;background:var(--paper);padding:22px 28px;border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .25s ease;z-index:60}
  nav.open{transform:none}
  nav button{height:auto;width:100%;padding:15px 0;border-bottom:1px solid var(--line);justify-content:space-between;font-size:15px}
  nav button.on:after{display:none}
  .navhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--k)}
  .navhead button{border:0;background:none;font-size:26px;line-height:1;padding:0;cursor:pointer;color:var(--k)}
  .dim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:25}
- main{padding:22px 16px 64px}
+ .sidefoot{display:block;margin-top:auto;padding-top:24px;font-size:13px;color:var(--sub)}
+ .sidefoot b{display:block;color:var(--k);font-size:12px;letter-spacing:.08em;margin-bottom:8px}
+ .who .site{display:none}
+ .topbar{padding:20px 20px 0}
+ main{padding:8px 20px 64px}
+ .ph h1{font-size:26px}
  .ph{display:block}.ph .date{display:none}
- .kpis{grid-template-columns:1fr 1fr}
- .kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .kpi{padding:14px 14px 16px}.kpi .n{font-size:24px}
  .kpi.on{box-shadow:inset 0 -2px 0 var(--k)}
  .toolbar{flex-wrap:wrap}.toolbar .t{width:100%}.toolbar input,.toolbar select{flex:1;width:auto}
  table,tbody,tr,td{display:block}thead{display:none}
@@ -159,26 +171,27 @@ input[type=checkbox]{width:auto;accent-color:var(--k);margin:0 6px 0 0;vertical-
 <header>
  <div class="hin">
   <button class="burger hide" id="burger" aria-label="메뉴 열기" onclick="toggleNav()"><span></span><span></span><span></span></button>
-  <div class="brand"><b>입시나침반</b><span class="tag">ADMIN</span></div>
+  <a class="brand" href="index.html" title="사이트로"><b>입시나침반</b><span class="tag">ADMIN</span></a>
   <nav id="nav" class="hide">
    <div class="navhead"><div class="brand"><b>입시나침반</b><span class="tag">ADMIN</span></div><button onclick="toggleNav(false)" aria-label="메뉴 닫기">&times;</button></div>
    <button data-v="contests" class="on">대회·제도 승인 <span class="cnt" id="n_contests">0</span></button>
-   <button data-v="review">합격 인증 검토 <span class="cnt" id="n_review">0</span></button>
    <button data-v="reports">신고 <span class="cnt" id="n_reports">0</span></button>
    <button data-v="add">직접 등록</button>
+   <button data-v="settings">사이트 설정</button>
+   <div class="sidefoot"><b>화면 전환</b><a class="site" href="index.html">← 사이트로</a></div>
   </nav>
-  <div class="who hide" id="who"><span class="em" id="em"></span><a class="linkbtn" href="index.html" target="_blank">사이트 보기</a><button class="linkbtn" onclick="logout()">로그아웃</button></div>
+  <div class="who hide" id="who"><span class="em" id="em"></span><a class="site" href="index.html" title="기본 화면">사이트로</a><button class="linkbtn" onclick="logout()">로그아웃</button></div>
  </div>
 </header>
 <div class="dim" id="dim" onclick="toggleNav(false)"></div>
 <div class="demo hide" id="demo">미리보기 모드입니다. config.js에 Supabase 정보를 넣기 전까지는 예시 데이터로 표시되며, 바뀐 내용은 저장되지 않습니다.</div>
 
+<div class="topbar"><div class="crumb"><a href="index.html">입시나침반</a> / <b>운영자</b></div></div>
 <main id="main">
  <div id="app" class="hide">
   <div class="ph"><div><h1 id="v_title"></h1><p id="v_desc"></p></div><div class="date" id="today"></div></div>
   <div class="kpis">
    <button class="kpi" data-v="contests"><div class="l"><i></i>승인 대기</div><div class="n" id="k_contests">0<small>건</small></div></button>
-   <button class="kpi" data-v="review"><div class="l"><i></i>인증 검토</div><div class="n" id="k_review">0<small>건</small></div></button>
    <button class="kpi" data-v="reports"><div class="l"><i></i>미처리 신고</div><div class="n" id="k_reports">0<small>건</small></div></button>
    <button class="kpi" data-v="add"><div class="l"><i></i>게시 중인 항목</div><div class="n" id="k_pub">0<small>건</small></div></button>
   </div>
@@ -215,17 +228,16 @@ if(LIVE){
  const chk=({data,error})=>{if(error)throw new Error(error.message);return data};
  api={
   async me(){const{data:{user}}=await sb.auth.getUser();if(!user)return null;const{data}=await sb.rpc('is_admin');return{id:user.id,email:user.email,admin:!!data}},
-  async sendOtp(email){const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error)throw new Error('코드를 보내지 못했습니다. 운영자로 등록된 이메일인지 확인하세요.')},
-  async verifyOtp(email,token){const{error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error)throw new Error('코드가 맞지 않거나 만료되었습니다.')},
+  async signIn(email,password){const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw new Error(/invalid login|credentials/i.test(error.message)?'이메일 또는 비밀번호가 틀렸습니다.':error.message)},
   signOut:()=>sb.auth.signOut(),
   pending:async()=>chk(await sb.from('contests').select('*').eq('status','pending').order('created_at')),
   async publishedCount(){const{count,error}=await sb.from('contests').select('id',{count:'exact',head:true}).eq('status','approved');if(error)throw new Error(error.message);return count||0},
   setContest:async(id,patch)=>chk(await sb.from('contests').update(patch).eq('id',id)),
-  review:async()=>chk(await sb.rpc('admin_review_queue')),
-  setCert:async(id,c)=>chk(await sb.rpc('admin_set_cert',{p_id:id,p_cert:c})),
   reports:async()=>chk(await sb.from('contest_reports').select('id,reason,created_at,contests(id,title,url,status)').order('created_at',{ascending:false}).limit(200)),
   closeReport:async id=>chk(await sb.from('contest_reports').delete().eq('id',id)),
-  addContest:async row=>chk(await sb.from('contests').insert(row))
+  addContest:async row=>chk(await sb.from('contests').insert(row)),
+  async getFeat(){const{data,error}=await sb.from('site_settings').select('value').eq('key','features').maybeSingle();if(error)throw new Error(error.message);return(data&&data.value)||{}},
+  setFeat:async v=>{chk(await sb.from('site_settings').upsert({key:'features',value:v}));localStorage.setItem('ipsi_ft',JSON.stringify(v))}
  };
 }else{
  const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)},ts=h=>new Date(Date.now()-h*36e5).toISOString();
@@ -235,31 +247,29 @@ if(LIVE){
    {id:'c2',title:'(예시) 고교생 AI 윤리 에세이 대회',url:'https://example.com/b',type:'대회',field:'인문·사회',target:'고등학생',due:d(9),host:'',record_note:'',summary:'[마감일 확인 필요: 제보 '+d(9)+' / 원문 '+d(6)+'] 생성형 AI와 사회를 주제로 한 에세이 공모.',paid:false,source:'user',created_at:ts(26)},
    {id:'c3',title:'(예시) 여름방학 코딩 캠프',url:'https://example.com/c',type:'대회',field:'SW·AI',target:'중학생',due:d(30),host:'예시 교육업체',record_note:'기재 불가 (교외 대회)',summary:'참가비가 있는 사설 캠프입니다.',paid:true,source:'user',created_at:ts(50)},
    {id:'c4',title:'(예시) 저소득층 학생 교육비 지원',url:'https://example.com/d',type:'제도',field:'장학·지원',target:'고등학생',due:d(41),host:'예시 교육청',record_note:'해당 없음',summary:'교육급여 및 교육비 지원 신청 안내.',paid:false,source:'ai',created_at:ts(3)}],
-  review:[
-   {id:'r1',major:'컴퓨터·SW',adm:'학생부종합',year:2026,unis:['서울 주요 10개 대학','과학기술원'],cert:'review',flags:['이미지 편집 프로그램 흔적','문서 이름과 입력한 이름이 다름'],created_at:ts(20)},
-   {id:'r2',major:'의약·보건',adm:'학생부교과',year:2026,unis:['지방 거점 국립대'],cert:'review',flags:['해상도가 낮아 판독이 어려움'],created_at:ts(70)}],
   reports:[
    {id:1,reason:'이미 마감된 대회입니다.',created_at:ts(2),contests:{id:'p9',title:'(예시) 고교 SW 해커톤',url:'https://example.com/h',status:'approved'}},
    {id:2,reason:'참가비가 있는데 유료 표시가 없습니다.',created_at:ts(30),contests:{id:'p7',title:'(예시) 청소년 창업 아이디어 캠프',url:'https://example.com/i',status:'approved'}}]};
  api={
   me:async()=>({id:'demo',email:'admin@example.com',admin:true}),
-  sendOtp:async()=>{},verifyOtp:async()=>{},signOut:async()=>toast('미리보기 모드에서는 로그아웃할 수 없습니다.'),
+  signIn:async()=>{},signOut:async()=>toast('미리보기 모드에서는 로그아웃할 수 없습니다.'),
   pending:async()=>D.pending.slice(),publishedCount:async()=>D.published,
   async setContest(id,p){const i=D.pending.findIndex(c=>c.id===id);if(i>=0){D.pending.splice(i,1);if(p.status==='approved')D.published++;return}
    let done=false;D.reports.forEach(r=>{if(r.contests&&r.contests.id===id){if(!done&&r.contests.status==='approved'&&p.status!=='approved'){D.published--;done=true}r.contests.status=p.status}})},
-  review:async()=>D.review.slice(),setCert:async id=>{D.review=D.review.filter(r=>r.id!==id)},
   reports:async()=>D.reports.slice(),closeReport:async id=>{D.reports=D.reports.filter(r=>r.id!==id)},
-  addContest:async()=>{D.published++}
+  addContest:async()=>{D.published++},
+  getFeat:async()=>{try{return JSON.parse(localStorage.getItem('ipsi_ft'))||{}}catch(e){return{}}},
+  setFeat:async v=>localStorage.setItem('ipsi_ft',JSON.stringify(v))
  };
 }
 
 /* ---------- 화면 ---------- */
 const VIEWS={
  contests:{t:'대회·제도 승인',d:'AI 수집과 사용자 제보를 확인한 뒤 게시합니다. 마감일, 주최, 생기부 기재 여부는 승인 전에 고칠 수 있습니다.'},
- review:{t:'합격 인증 검토',d:'자동 검사에서 걸린 인증 요청입니다. 합격증 이미지는 저장하지 않으므로 검사 사유만 표시됩니다.'},
  reports:{t:'신고',d:'게시된 대회·제도에 대한 이용자 신고입니다. 내용을 확인하고 게시를 내리거나 처리 완료로 닫으세요.'},
+ settings:{t:'사이트 설정',d:'사이트 메뉴를 켜고 끕니다. 바꾸면 사이트(index)에 바로 반영됩니다.'},
  add:{t:'직접 등록',d:'운영자가 등록한 항목은 승인 단계 없이 바로 게시됩니다. 원문 링크와 마감일은 반드시 확인하세요.'}};
-let VIEW='contests',S={p:[],r:[],rp:[],pub:0},F={q:'',src:''};
+let VIEW='contests',S={p:[],rp:[],pub:0},F={q:'',src:''};
 
 function setView(v){VIEW=v;toggleNav(false);
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -268,14 +278,14 @@ function setView(v){VIEW=v;toggleNav(false);
 document.querySelectorAll('nav button[data-v],.kpi').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 
 async function refresh(){
- try{const[p,r,rp,pub]=await Promise.all([api.pending(),api.review(),api.reports(),api.publishedCount()]);S={p:p||[],r:r||[],rp:rp||[],pub}}
+ try{const[p,rp,pub]=await Promise.all([api.pending(),api.reports(),api.publishedCount()]);S={p:p||[],rp:rp||[],pub}}
  catch(e){toast('데이터를 불러오지 못했습니다: '+e.message,'err')}
- [['contests',S.p.length],['review',S.r.length],['reports',S.rp.length]].forEach(([k,n])=>{$('n_'+k).textContent=n;$('n_'+k).classList.toggle('hot',n>0);$('k_'+k).innerHTML=n+'<small>건</small>';$('k_'+k).closest('.kpi').classList.toggle('need',n>0)});
+ [['contests',S.p.length],['reports',S.rp.length]].forEach(([k,n])=>{$('n_'+k).textContent=n;$('n_'+k).classList.toggle('hot',n>0);$('k_'+k).innerHTML=n+'<small>건</small>';$('k_'+k).closest('.kpi').classList.toggle('need',n>0)});
  $('k_pub').innerHTML=S.pub+'<small>건</small>';
  render()}
 const empty=(t,d)=>`<div class="empty"><i></i><b>${t}</b>${d}</div>`;
 
-function render(){({contests:vContests,review:vReview,reports:vReports,add:vAdd})[VIEW]()}
+function render(){({contests:vContests,reports:vReports,add:vAdd,settings:vSettings})[VIEW]()}
 
 function vContests(){
  const L=S.p.filter(c=>(!F.src||c.source===F.src)&&(!F.q||(c.title+' '+(c.host||'')).toLowerCase().includes(F.q.toLowerCase())));
@@ -299,20 +309,6 @@ async function approve(id){const due=$('due_'+id).value;if(!due)return toast('�
  try{await api.setContest(id,{status:'approved',due,host:$('host_'+id).value.trim(),record_note:$('rec_'+id).value});await leave('row_'+id);toast('게시했습니다.');refresh()}catch(e){toast(e.message,'err')}}
 async function rejectC(id){try{await api.setContest(id,{status:'rejected'});await leave('row_'+id);toast('반려했습니다.');refresh()}catch(e){toast(e.message,'err')}}
 
-function vReview(){
- $('view').innerHTML=`<div class="toolbar"><div class="t">인증 검토 대기<span>${S.r.length}건</span></div></div>
- <div class="note">인증 승인: 배지와 높은 가중치 부여 · 반려: 미인증으로 남고 다시 인증할 수 있음 · 위조 확정: 추천에서 제외하고 같은 사람의 재업로드를 영구 차단</div>
- ${S.r.length?`<table><thead><tr><th style="width:120px">접수</th><th>자료</th><th>합격 대학 그룹</th><th>자동 검사 사유</th><th style="text-align:right">처리</th></tr></thead><tbody>${S.r.map(r=>`<tr id="row_${r.id}">
-  <td data-l="접수">${esc(String(r.created_at).slice(0,10))}<div class="sm">${ago(r.created_at)}</div></td>
-  <td data-l="자료"><span class="ttl">${esc(r.major)}</span><div class="sm">${esc(r.adm)} · ${esc(r.year)}학년도 입학</div></td>
-  <td data-l="합격 대학 그룹"><div class="chips" style="margin:0">${(r.unis||[]).map(u=>`<span class="chip">${esc(u)}</span>`).join('')}</div></td>
-  <td data-l="자동 검사 사유"><ul class="flags">${(r.flags||[]).map(f=>`<li>${esc(f)}</li>`).join('')||'<li>기록된 사유 없음</li>'}</ul></td>
-  <td data-l="처리"><div class="acts"><button class="btn" onclick="cert('${r.id}','verified')">인증 승인</button><button class="btn o" onclick="cert('${r.id}','rejected')">반려</button><button class="btn d" onclick="cert('${r.id}','fraud')">위조 확정</button></div></td></tr>`).join('')}</tbody></table>`
- :empty('검토할 인증 요청이 없습니다','자동 검사에서 의심 사유가 나온 요청만 여기에 표시됩니다.')}`}
-async function cert(id,c){
- if(c==='fraud'&&!await ask('위조로 확정할까요?','이 자료는 추천에서 제외되고, 같은 사람은 다시 자료를 올릴 수 없습니다. 되돌릴 수 없습니다.','위조 확정',true))return;
- try{await api.setCert(id,c);await leave('row_'+id);toast({verified:'인증을 승인했습니다.',rejected:'반려했습니다.',fraud:'위조로 확정했습니다.'}[c]);refresh()}catch(e){toast(e.message,'err')}}
-
 function vReports(){
  $('view').innerHTML=`<div class="toolbar"><div class="t">미처리 신고<span>${S.rp.length}건</span></div></div>
  ${S.rp.length?`<table><thead><tr><th style="width:140px">접수</th><th style="width:36%">대상</th><th>신고 사유</th><th style="text-align:right">처리</th></tr></thead><tbody>${S.rp.map(r=>{const c=r.contests;const live=c&&c.status==='approved';return `<tr id="row_rp${r.id}">
@@ -324,6 +320,19 @@ function vReports(){
 async function takeDown(cid,rid){if(!await ask('게시를 내릴까요?','사이트의 대회·제도 목록에서 바로 사라집니다.','게시 내리기',true))return;
  try{await api.setContest(cid,{status:'rejected'});await api.closeReport(rid);await leave('row_rp'+rid);toast('게시를 내리고 신고를 닫았습니다.');refresh()}catch(e){toast(e.message,'err')}}
 async function closeRp(id){try{await api.closeReport(id);await leave('row_rp'+id);toast('신고를 닫았습니다.');refresh()}catch(e){toast(e.message,'err')}}
+
+const FT=[['contest','대회·제도','끄면 사이트 메뉴, 홈 소개, 검색 결과에서 대회·제도가 사라지고 해당 화면 접속 시 홈으로 이동합니다. 등록된 항목과 제보는 그대로 보관됩니다.']];
+let FV={};
+async function vSettings(){
+ $('view').innerHTML=`<div class="toolbar"><div class="t">메뉴 공개 설정</div></div><div class="empty" style="padding:40px">불러오는 중…</div>`;
+ try{FV=await api.getFeat()}catch(e){$('view').innerHTML=`<div class="toolbar"><div class="t">메뉴 공개 설정</div></div><div class="note">설정을 불러오지 못했습니다: ${esc(e.message)}<br>Supabase에 site_settings 테이블이 있는지 확인하세요.</div>`;return}
+ if(VIEW!=='settings')return;
+ $('view').innerHTML=`<div class="toolbar"><div class="t">메뉴 공개 설정</div></div>${FT.map(([k,n,d])=>{const on=FV[k]!==false;return `<div class="set"><div><b>${n} <span class="chip ${on?'ok':''}" id="st_${k}">${on?'공개 중':'숨김'}</span></b><p>${d}</p></div><button class="sw${on?' on':''}" id="sw_${k}" role="switch" aria-checked="${on}" aria-label="${n} 공개" onclick="flip('${k}')"></button></div>`}).join('')}`}
+async function flip(k){const on=FV[k]!==false,n=FT.find(x=>x[0]===k)[1];
+ if(on&&!await ask(n+' 메뉴를 숨길까요?','사이트 이용자에게 '+n+' 화면이 보이지 않습니다. 언제든 다시 켤 수 있습니다.','숨기기',true))return;
+ const b=$('sw_'+k);b.disabled=true;const v={...FV,[k]:!on};
+ try{await api.setFeat(v);FV=v;b.classList.toggle('on',!on);b.setAttribute('aria-checked',!on);$('st_'+k).textContent=!on?'공개 중':'숨김';$('st_'+k).classList.toggle('ok',!on);toast(n+(on?' 메뉴를 숨겼습니다.':' 메뉴를 공개했습니다.'))}
+ catch(e){toast('저장하지 못했습니다: '+e.message,'err')}b.disabled=false}
 
 function vAdd(){
  const o=a=>a.map(x=>`<option>${x}</option>`).join('');
@@ -349,14 +358,13 @@ async function addContest(){
 
 /* ---------- 로그인 ---------- */
 function showLogin(){
- $('main').innerHTML=`<div class="login"><h1>운영자 로그인</h1><p>운영자로 등록된 이메일로 인증 코드를 받습니다.</p>
+ $('main').innerHTML=`<div class="login"><h1>운영자 로그인</h1><p>사이트와 같은 계정(이메일·비밀번호)으로 로그인합니다. 사이트에서 이미 로그인했다면 자동으로 연결됩니다.</p>
  <div class="f"><label>이메일</label><input id="l_em" type="email" placeholder="admin@example.com" autocomplete="email"></div>
- <div class="f hide" id="l_cr"><label>인증 코드</label><input id="l_code" inputmode="numeric" maxlength="6" placeholder="6자리"></div>
- <button class="btn lg" id="l_btn">코드 받기</button><div class="msg" id="l_msg"></div></div>`;
- let sent=false;
- $('l_btn').onclick=async()=>{const em=$('l_em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('l_msg').textContent='이메일 주소를 확인하세요.';return}
-  try{if(!sent){await api.sendOtp(em);sent=true;$('l_cr').classList.remove('hide');$('l_btn').textContent='로그인';$('l_msg').textContent='메일로 받은 6자리 코드를 입력하세요.';$('l_code').focus()}
-   else{await api.verifyOtp(em,$('l_code').value.trim());location.reload()}}catch(e){$('l_msg').textContent=e.message}}}
+ <div class="f"><label>비밀번호</label><input id="l_pw" type="password" autocomplete="current-password"></div>
+ <button class="btn lg" id="l_btn">로그인</button><div class="msg" id="l_msg"></div><p style="margin:14px 0 0"><a class="linkbtn" href="index.html">← 사이트로</a></p></div>`;
+ const go=async()=>{const em=$('l_em').value.trim(),pw=$('l_pw').value;if(!/^\S+@\S+\.\S+$/.test(em)){$('l_msg').textContent='이메일 주소를 확인하세요.';return}if(!pw){$('l_msg').textContent='비밀번호를 입력하세요.';return}
+  try{await api.signIn(em,pw);location.reload()}catch(e){$('l_msg').textContent=e.message}};
+ $('l_btn').onclick=go;$('l_pw').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function logout(){await api.signOut();if(LIVE)location.reload()}
 
 async function init(){
@@ -364,7 +372,7 @@ async function init(){
  $('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
  const me=await api.me().catch(()=>null);
  if(!me)return showLogin();
- if(!me.admin){$('main').innerHTML=`<div class="login"><h1>운영자 권한이 없습니다</h1><p>${esc(me.email)} 계정은 아직 운영자로 등록되지 않았습니다. Supabase SQL Editor에서 아래 문장을 실행하세요.</p><div class="mono">insert into admins(user_id) values ('${esc(me.id)}');</div><p style="margin:20px 0 0"><button class="btn o" onclick="logout()">로그아웃</button></p></div>`;return}
+ if(!me.admin){$('main').innerHTML=`<div class="login"><h1>운영자 권한이 없습니다</h1><p>${esc(me.email)} 계정은 아직 운영자로 등록되지 않았습니다. Supabase SQL Editor에서 아래 문장을 실행하세요.</p><div class="mono">insert into admins(user_id) values ('${esc(me.id)}');</div><p style="margin:20px 0 0;display:flex;gap:8px"><a class="btn o" href="index.html" style="text-decoration:none">사이트로</a><button class="btn o" onclick="logout()">로그아웃</button></p></div>`;return}
  $('em').textContent=me.email;
  ['nav','who','app','burger'].forEach(id=>$(id).classList.remove('hide'));
  setView('contests');refresh()}
