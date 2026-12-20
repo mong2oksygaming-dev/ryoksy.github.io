@@ -243,10 +243,10 @@ if(LIVE){
  const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)},ts=h=>new Date(Date.now()-h*36e5).toISOString();
  const D={published:12,
   pending:[
-   {id:'c1',title:'(예시) 청소년 기후 데이터 탐구 공모',url:'https://example.com/a',type:'대회',field:'과학',target:'고등학생',due:d(18),host:'예시 재단',record_note:'기재 불가 (교외 대회)',summary:'고등학생 대상 기후 데이터 분석 보고서 공모. 최대 3인 팀으로 참가할 수 있습니다.',paid:false,source:'ai',created_at:ts(5)},
+   {id:'c1',title:'(예시) 청소년 기후 데이터 탐구 공모',url:'https://example.com/a',type:'대회',field:'과학',target:'고등학생',start:d(-3),due:d(18),host:'예시 재단',record_note:'기재 불가 (교외 대회)',summary:'고등학생 대상 기후 데이터 분석 보고서 공모. 최대 3인 팀으로 참가할 수 있습니다.',paid:false,source:'ai',created_at:ts(5)},
    {id:'c2',title:'(예시) 고교생 AI 윤리 에세이 대회',url:'https://example.com/b',type:'대회',field:'인문·사회',target:'고등학생',due:d(9),host:'',record_note:'',summary:'[마감일 확인 필요: 제보 '+d(9)+' / 원문 '+d(6)+'] 생성형 AI와 사회를 주제로 한 에세이 공모.',paid:false,source:'user',created_at:ts(26)},
    {id:'c3',title:'(예시) 여름방학 코딩 캠프',url:'https://example.com/c',type:'대회',field:'SW·AI',target:'중학생',due:d(30),host:'예시 교육업체',record_note:'기재 불가 (교외 대회)',summary:'참가비가 있는 사설 캠프입니다.',paid:true,source:'user',created_at:ts(50)},
-   {id:'c4',title:'(예시) 저소득층 학생 교육비 지원',url:'https://example.com/d',type:'제도',field:'장학·지원',target:'고등학생',due:d(41),host:'예시 교육청',record_note:'해당 없음',summary:'교육급여 및 교육비 지원 신청 안내.',paid:false,source:'ai',created_at:ts(3)}],
+   {id:'c4',title:'(예시) 저소득층 학생 교육비 지원',url:'https://example.com/d',type:'제도',field:'장학·지원',target:'고등학생',start:d(12),due:d(41),host:'예시 교육청',record_note:'해당 없음',summary:'교육급여 및 교육비 지원 신청 안내.',paid:false,source:'ai',created_at:ts(3)}],
   reports:[
    {id:1,reason:'이미 마감된 대회입니다.',created_at:ts(2),contests:{id:'p9',title:'(예시) 고교 SW 해커톤',url:'https://example.com/h',status:'approved'}},
    {id:2,reason:'참가비가 있는데 유료 표시가 없습니다.',created_at:ts(30),contests:{id:'p7',title:'(예시) 청소년 창업 아이디어 캠프',url:'https://example.com/i',status:'approved'}}]};
@@ -291,7 +291,7 @@ function vContests(){
  const L=S.p.filter(c=>(!F.src||c.source===F.src)&&(!F.q||(c.title+' '+(c.host||'')).toLowerCase().includes(F.q.toLowerCase())));
  $('view').innerHTML=`<div class="toolbar"><div class="t">승인 대기<span>${L.length}건</span></div>
   <input id="fq" placeholder="이름·주최 검색" value="${esc(F.q)}"><select id="fs"><option value="">전체 출처</option><option value="ai"${F.src==='ai'?' selected':''}>AI 수집</option><option value="user"${F.src==='user'?' selected':''}>사용자 제보</option></select></div>
-  ${L.length?`<table><thead><tr><th style="width:38%">항목</th><th style="width:120px">분류</th><th style="width:150px">마감일</th><th style="width:150px">주최</th><th style="width:190px">생기부 기재</th><th style="text-align:right">처리</th></tr></thead><tbody>${L.map(rowContest).join('')}</tbody></table>`
+  ${L.length?`<table><thead><tr><th style="width:38%">항목</th><th style="width:120px">분류</th><th style="width:160px">접수 기간</th><th style="width:150px">주최</th><th style="width:190px">생기부 기재</th><th style="text-align:right">처리</th></tr></thead><tbody>${L.map(rowContest).join('')}</tbody></table>`
   :empty(S.p.length?'검색 결과가 없습니다':'승인할 항목이 없습니다',S.p.length?'검색어나 출처 필터를 바꿔 보세요.':'새 제보나 AI 수집 항목이 들어오면 여기에 표시됩니다.')}`;
  $('fq').oninput=e=>{F.q=e.target.value;const pos=e.target.selectionStart;vContests();$('fq').focus();$('fq').setSelectionRange(pos,pos)};
  $('fs').onchange=e=>{F.src=e.target.value;vContests()}}
@@ -301,12 +301,12 @@ function rowContest(c){
  <td data-l="항목"><a class="ttl" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>${sum?`<div class="sm">${esc(sum)}</div>`:''}
   <div class="chips"><span class="chip ${c.source==='ai'?'accent':''}">${c.source==='ai'?'AI 수집':'사용자 제보'}</span>${c.paid?'<span class="chip bad">유료·광고</span>':''}${m?`<span class="chip warn">${esc(m[1])}</span>`:''}<span class="chip">${ago(c.created_at)}</span></div></td>
  <td data-l="분류">${esc(c.type)}<div class="sm" style="white-space:nowrap">${esc(c.field)}</div><div class="sm" style="white-space:nowrap;margin-top:0">${esc(c.target)}</div></td>
- <td data-l="마감일"><input type="date" id="due_${c.id}" value="${esc(c.due)}"></td>
+ <td data-l="접수 기간"><input type="date" id="st_${c.id}" value="${esc(c.start||'')}" title="접수 시작일 (선택)"><div class="sm" style="margin:2px 0">시작 ~ 마감</div><input type="date" id="due_${c.id}" value="${esc(c.due)}" title="접수 마감일"></td>
  <td data-l="주최"><input id="host_${c.id}" value="${esc(c.host||'')}" placeholder="주최 기관"></td>
  <td data-l="생기부 기재"><select id="rec_${c.id}">${RECS.map(o=>`<option${o===rn?' selected':''}>${o}</option>`).join('')}${RECS.includes(rn)?'':`<option selected>${esc(rn)}</option>`}</select></td>
  <td data-l="처리"><div class="acts"><button class="btn" onclick="approve('${c.id}')">승인</button><button class="btn o" onclick="rejectC('${c.id}')">반려</button></div></td></tr>`}
-async function approve(id){const due=$('due_'+id).value;if(!due)return toast('마감일을 입력하세요.','err');
- try{await api.setContest(id,{status:'approved',due,host:$('host_'+id).value.trim(),record_note:$('rec_'+id).value});await leave('row_'+id);toast('게시했습니다.');refresh()}catch(e){toast(e.message,'err')}}
+async function approve(id){const due=$('due_'+id).value,start=$('st_'+id).value||null;if(!due)return toast('마감일을 입력하세요.','err');if(start&&start>due)return toast('접수 시작일이 마감일보다 늦습니다.','err');
+ try{await api.setContest(id,{status:'approved',start,due,host:$('host_'+id).value.trim(),record_note:$('rec_'+id).value});await leave('row_'+id);toast('게시했습니다.');refresh()}catch(e){toast(e.message,'err')}}
 async function rejectC(id){try{await api.setContest(id,{status:'rejected'});await leave('row_'+id);toast('반려했습니다.');refresh()}catch(e){toast(e.message,'err')}}
 
 function vReports(){
@@ -348,17 +348,18 @@ function vAdd(){
   <div class="f"><label>구분</label><select id="a_type">${o(['대회','제도'])}</select></div>
   <div class="f"><label>분야</label><select id="a_f">${o(FIELDS)}</select></div>
   <div class="f"><label>대상</label><select id="a_g">${o(TARGETS)}</select></div>
+  <div class="f"><label>접수 시작일 (선택)</label><input id="a_start" type="date"></div>
   <div class="f"><label>접수 마감일</label><input id="a_due" type="date"></div>
   <div class="f w2"><label>주최</label><input id="a_host" placeholder="주최 기관"></div>
-  <div class="f w2"><label>생기부 기재</label><select id="a_rec">${o(RECS)}</select></div>
+  <div class="f"><label>생기부 기재</label><select id="a_rec">${o(RECS)}</select></div>
   <div class="f w4"><label>요약 (선택)</label><textarea id="a_sum" placeholder="대상, 참가 방법, 특이 사항을 2~3문장으로"></textarea></div>
  </div>
  <div class="formfoot"><label><input type="checkbox" id="a_paid">참가비가 있거나 홍보 목적입니다 (유료·광고 표시)</label><div class="acts"><button class="btn o lg" onclick="vAdd()">초기화</button><button class="btn lg" id="a_btn" onclick="addContest()">바로 게시</button></div></div>`}
 async function addContest(){
  const t=$('a_t').value.trim(),u=$('a_u').value.trim(),due=$('a_due').value;
- if(!t)return toast('이름을 입력하세요.','err');if(!/^https?:\/\/.+\..+/.test(u))return toast('원문 링크를 확인하세요.','err');if(!due)return toast('마감일을 입력하세요.','err');
+ if(!t)return toast('이름을 입력하세요.','err');if(!/^https?:\/\/.+\..+/.test(u))return toast('원문 링크를 확인하세요.','err');if(!due)return toast('마감일을 입력하세요.','err');const start=$('a_start').value||null;if(start&&start>due)return toast('접수 시작일이 마감일보다 늦습니다.','err');
  $('a_btn').disabled=true;
- try{await api.addContest({title:t,url:u,type:$('a_type').value,field:$('a_f').value,target:$('a_g').value,due,host:$('a_host').value.trim(),record_note:$('a_rec').value,summary:$('a_sum').value.trim(),paid:$('a_paid').checked,source:'admin',status:'approved',norm_title:norm(t)});
+ try{await api.addContest({title:t,url:u,type:$('a_type').value,field:$('a_f').value,target:$('a_g').value,start,due,host:$('a_host').value.trim(),record_note:$('a_rec').value,summary:$('a_sum').value.trim(),paid:$('a_paid').checked,source:'admin',status:'approved',norm_title:norm(t)});
   toast('게시했습니다.');vAdd();refresh()}catch(e){toast(/duplicate|unique/i.test(e.message)?'같은 링크로 등록된 항목이 이미 있습니다.':e.message,'err');$('a_btn').disabled=false}}
 
 /* ---------- 로그인 ---------- */
