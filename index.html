@@ -36,7 +36,9 @@ RB={서울:'11',부산:'21',대구:'22',인천:'23',광주:'24',대전:'25',울�
 <title>입시나침반 | 내신 등급 계산기 · 생기부 바이트 계산기</title>
 <meta name="description" content="내신 5등급제·9등급제 계산기, 나이스 생기부 바이트 계산기, 진로·진학 정보, 학생 대회·제도 정보를 한곳에서.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="preload" as="image" href="data/hero-library.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--k:#111;--k2:#2b2b2b;--tx:#1a1a1a;--sub:#6b6b6b;--mute:#9a9a9a;--line:#e5e5e2;--line2:#cfcfcb;--bg:#fafaf8;--paper:#fff;--soft:#f3f3f0;--bad:#8a2b2b;--ac:#111;--ac2:#000;--serif:'Noto Serif KR',serif}
@@ -471,10 +473,65 @@ footer p{border-top-color:#232323;font-size:12px;letter-spacing:.01em}
  nav button{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   홈 첫 화면: 나무 도서관 배경 (아쿠아 유리 너머로 흐릿하게) + 폰트 교체
+   ===================================================================== */
+:root{--sans:'SUIT Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:'Gowun Batang',serif}
+body,svg.chart text,.mstats .v small{font-family:var(--sans)}
+body{letter-spacing:-.01em}
+
+.shell{position:relative;z-index:1}
+.hbg{display:none;position:absolute;top:0;left:0;right:0;height:var(--hbh,860px);z-index:0;overflow:hidden;pointer-events:none}
+body.at-home .hbg{display:block}
+.hbg:before{content:"";position:absolute;inset:-20px;background:#d9c6a8 url(data/hero-library.jpg) center 45%/cover no-repeat;filter:blur(4px) saturate(1.06) brightness(1.03)}
+.hbg i{position:absolute;inset:0;background:
+ repeating-linear-gradient(104deg,rgba(255,255,255,.06) 0 1px,transparent 1px 140px),
+ linear-gradient(118deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,.16) 58%,rgba(255,255,255,0) 74%),
+ linear-gradient(100deg,rgba(250,250,248,.86) 0%,rgba(250,250,248,.66) 38%,rgba(238,248,248,.34) 70%,rgba(225,244,246,.22) 100%),
+ linear-gradient(180deg,rgba(140,205,214,.20),rgba(140,205,214,.12))}
+.hbg:after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(250,250,248,0),var(--bg))}
+body.at-home header{background:rgba(250,250,248,.42);border-bottom-color:rgba(255,255,255,.45)}
+body.at-home .crumb{color:#6f6a62}
+
+/* 좌측 문구: 축소 */
+.hero{grid-template-columns:1.2fr 1fr;gap:64px;padding:72px 0 92px;border-bottom:0}
+.hero .kicker{margin-bottom:26px;color:#2f5474}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,3.5vw,48px);line-height:1.32;letter-spacing:-.035em;margin-bottom:22px;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.hero p{font-size:15px;line-height:1.85;max-width:420px;margin-bottom:34px;color:#3f3f3f}
+.hero .cta .btn{padding:12px 22px}
+.hero .btn.ghost{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* 우측 예시 패널: 축소 + 약한 투명 유리 */
+.figure{justify-self:end;width:100%;max-width:392px;padding:30px 30px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.75);background:linear-gradient(160deg,rgba(255,255,255,.80),rgba(255,255,255,.62));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 56px -28px rgba(60,40,20,.42),0 6px 18px -10px rgba(60,40,20,.18)}
+.figure:before{background:radial-gradient(closest-side,rgba(120,200,210,.20),transparent)}
+.figure .cap{font-size:10px;margin-bottom:12px}
+.figure .num{font-family:var(--serif);font-weight:700;font-size:72px;letter-spacing:-.04em}
+.figure .num small{font-size:15px;margin-left:8px}
+.scale{margin-top:20px;gap:5px}
+.scale span{padding:5px 0;font-size:11px;background:rgba(255,255,255,.55)}
+.figure dl{margin-top:22px;padding-top:18px;gap:8px 22px;font-size:12.5px;border-top-color:rgba(17,17,17,.08)}
+
+/* 아래 영역: 원래 배경 */
+.facts{border-top:1px solid rgba(17,17,17,.85)}
+.facts b,.sec .lab h2,.svc h3,.closing h2,.pagehead h1{font-family:var(--serif)}
+.sec .lab h2,.closing h2{font-weight:700}
+
+@media(max-width:1180px){.hero{gap:44px}}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;gap:32px;padding:40px 0 56px}
+ .hero h1{font-size:30px}
+ .hero p{font-size:14.5px}
+ .figure{justify-self:stretch;max-width:none;padding:24px 22px;border-top:1px solid rgba(255,255,255,.75)}
+ .figure .num{font-size:60px}
+ .hbg:before{filter:blur(3px) saturate(1.05);background-position:62% 40%}
+ .hbg i{background:linear-gradient(180deg,rgba(250,250,248,.80),rgba(250,250,248,.60) 55%,rgba(232,246,247,.55)),linear-gradient(180deg,rgba(140,205,214,.16),rgba(140,205,214,.10))}
+}
 </style>
 
 </head>
-<body>
+<body class="at-home">
+<div class="hbg" id="hbg" aria-hidden="true"><i></i></div>
 <header>
  <div class="hin">
   <button class="burger" id="burger" aria-label="메뉴 열기" onclick="toggleNav()"><span></span><span></span><span></span></button>
@@ -1076,6 +1133,10 @@ function applyFeat(f){f=f||{};LS.set('ipsi_ft',f);FOFF.clear();FTS.forEach(t=>{i
  [...document.querySelectorAll('.svc a:not(.ft-off)')].forEach((a,i)=>a.querySelector('.no').textContent=String(i+1).padStart(2,'0'));
  const c=document.querySelector('.tab.on');if(c&&OFF(c.id))go('home')}
 applyFeat(LS.get('ipsi_ft',{}));
+/* 홈 배경 높이: 첫 화면(hero) 끝까지 */
+function hbg(){const on=$('home').classList.contains('on');document.body.classList.toggle('at-home',on);if(!on)return;const h=document.querySelector('.hero');if(h)document.documentElement.style.setProperty('--hbh',Math.round(h.getBoundingClientRect().bottom+scrollY)+'px')}
+{const g=go;go=function(t){g(t);hbg()}}
+addEventListener('resize',hbg);addEventListener('load',hbg);if(window.ResizeObserver)new ResizeObserver(hbg).observe(document.querySelector('.hero'));hbg();
 /* 홈 예시 등급: 월·일마다 바뀜 (1.0 이상 4.0 미만) */
 (()=>{const n=new Date(),m=n.getMonth()+1,d=n.getDate(),v=(10+(m*37+d*101+m*d*7)%30)/10;
  $('hv').textContent=v.toFixed(1);$('hcap').textContent=`EXAMPLE · ${m}.${d} · 5과목 · 단위수 반영 평균`;
