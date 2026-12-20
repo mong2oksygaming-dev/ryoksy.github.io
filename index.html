@@ -725,6 +725,7 @@ footer p{border-top-color:#232323;font-size:12px;letter-spacing:.01em}
    <div><label>구분</label><select id="n_type"><option>대회</option><option>제도</option></select></div>
    <div><label>분야</label><select id="n_field"><option>수학</option><option>물리</option><option>화학</option><option>생명과학</option><option>지구과학·천문</option><option value="과학">과학(통합·기타)</option><option>SW·AI</option><option>공학·로봇</option><option>의약·보건</option><option>환경·에너지</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
    <div><label>대상</label><select id="n_tg"><option>고등학생</option><option>중학생</option><option>대학생</option></select></div>
+   <div><label>접수 시작일 (선택)</label><input id="n_start" type="date"></div>
    <div><label>접수 마감일</label><input id="n_due" type="date"></div>
   </div>
   <label><input type="checkbox" id="n_paid" style="width:auto"> 참가비가 있거나 홍보 목적입니다</label>
@@ -942,6 +943,10 @@ function icsText(x){const p=n=>String(n).padStart(2,'0'),d0=new Date(x.due+'T00:
   'DESCRIPTION:'+e((x.url?'원문: '+x.url+'\n':'')+'일정은 반드시 주최 측 공지를 확인하세요.'),...(x.url?['URL:'+x.url]:[]),...al(3,'마감 3일 전: '+x.t),...al(1,'마감 1일 전: '+x.t),'END:VEVENT','END:VCALENDAR'].join('\r\n')}
 function icsDl(i){const x=(window._cl||[])[i];if(!x)return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsText(x)],{type:'text/calendar;charset=utf-8'}));a.download=(x.t.replace(/[^\w가-힣 .-]/g,'').trim().slice(0,40)||'deadline')+'_마감.ics';a.click()}
+function ddS(x){if(!x.start)return null;const n=Math.ceil((new Date(x.start)-new Date(today.toISOString().slice(0,10)))/864e5);return n>0?'시작 D-'+n:null}
+const cPer=x=>'접수 '+(x.start?x.start.replaceAll('-','.')+' ~ ':'~ ')+String(x.due).replaceAll('-','.');
+const cBig=(x,dd,c0)=>{const s=ddS(x);return s?`<span class="big" style="font-size:22px;color:var(--accent)">${s}</span><div class="muted" style="font-size:12px;margin-top:-2px">접수 예정</div>`:`<span class="big" style="font-size:22px;color:${dd==='마감'?'#9a9a9a':/^D-[0-7]$|D-DAY/.test(dd)?'var(--bad)':c0}">${dd}</span><br>`};
+const cStErr=()=>{const a=$('n_start').value,b=$('n_due').value;return a&&b&&a>b};
 function dday(d){const n=Math.ceil((new Date(d)-new Date(today.toISOString().slice(0,10)))/864e5);return n<0?'마감':n===0?'D-DAY':'D-'+n}
 function renderC(){
  let L=C_SEED.concat(LS.get('cApproved',[])).map((x,i)=>({...x,i}));
@@ -949,17 +954,18 @@ function renderC(){
  L=L.filter(x=>(!ft||x.type===ft)&&(!ff||x.field===ff)&&(!fg||x.tg===fg)&&(!$('f_open').checked||dday(x.due)!=='마감'));
  L.sort($('f_sort').value==='d'?(a,b)=>a.due.localeCompare(b.due):(a,b)=>b.i-a.i);
  window._cl=L;$('c_list').innerHTML=L.length?L.map((x,ix)=>{const dd=dday(x.due);return `<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><h3 style="margin:0">${esc(x.t)} ${x.paid?'<span class="badge b-bad">유료·광고</span>':''}</h3>
- <p class="muted" style="margin:4px 0">${x.type} · ${x.field} · ${x.tg} · 주최 ${esc(x.host)} · 마감 ${x.due} · 출처: ${x.src}</p>
+ <p class="muted" style="margin:4px 0">${x.type} · ${x.field} · ${x.tg} · 주최 ${esc(x.host)} · ${cPer(x)} · 출처: ${x.src}</p>
  <span class="badge b-info">생기부: ${esc(x.record)}</span></div>
- <div style="text-align:right"><span class="big" style="font-size:22px;color:${dd==='마감'?'#9a9a9a':/^D-[0-7]$|D-DAY/.test(dd)?'var(--bad)':'var(--ac)'}">${dd}</span><br><button class="btn ghost sm" onclick="icsDl(${ix})">캘린더 추가</button> <button class="btn ghost sm" onclick="alert('신고가 접수되었습니다. 운영자가 확인합니다.')">신고</button></div></div></div>`}).join(''):'<div class="card muted">조건에 맞는 항목이 없습니다.</div>'}
+ <div style="text-align:right">${cBig(x,dd,'var(--ac)')}<button class="btn ghost sm" onclick="icsDl(${ix})">캘린더 추가</button> <button class="btn ghost sm" onclick="alert('신고가 접수되었습니다. 운영자가 확인합니다.')">신고</button></div></div></div>`}).join(''):'<div class="card muted">조건에 맞는 항목이 없습니다.</div>'}
 ['f_type','f_field','f_tg','f_sort','f_open'].forEach(id=>$(id).onchange=renderC);
 function submitContest(){
  const t=$('n_title').value.trim(),u=$('n_url').value.trim(),d=$('n_due').value;
  if(!t||!/^https?:\/\/.+\..+/.test(u)||!d){$('n_out').innerHTML='<p class="badge b-bad">이름, 올바른 원문 링크, 마감일은 필수입니다.</p>';return}
+ if(cStErr()){$('n_out').innerHTML='<p class="badge b-bad">접수 시작일이 마감일보다 늦습니다.</p>';return}
  const all=C_SEED.concat(LS.get('cApproved',[]),LS.get('cPending',[]));
  const norm=s=>s.replace(/[\s()\[\]0-9제회예시]/g,'');
  if(all.some(x=>norm(x.t)===norm(t)||x.url===u)){$('n_out').innerHTML='<p class="badge b-warn">이미 등록되었거나 검토 중인 항목입니다.</p>';return}
- const item={t,url:u,type:$('n_type').value,field:$('n_field').value,tg:$('n_tg').value,due:d,host:'제보 (확인 중)',record:'운영자 확인 중',paid:$('n_paid').checked,src:'사용자 제보'};
+ const item={t,url:u,type:$('n_type').value,field:$('n_field').value,tg:$('n_tg').value,start:$('n_start').value||null,due:d,host:'제보 (확인 중)',record:'운영자 확인 중',paid:$('n_paid').checked,src:'사용자 제보'};
  LS.set('cPending',LS.get('cPending',[]).concat(item));
  $('n_out').innerHTML='<p class="badge b-ok">제보가 접수되었습니다. 이 브라우저에만 저장되는 체험 모드라 게시되지 않습니다.</p>'}
 renderC();
@@ -1408,7 +1414,7 @@ tHs();
   let contests = [];
   async function loadContests() {
     const { data } = await sb.from('contests').select('*').eq('status', 'approved').order('due', { ascending: true }).limit(500);
-    contests = (data || []).map((x, i) => ({ t: x.title, type: x.type, field: x.field, tg: x.target, due: x.due, host: x.host || '-', record: x.record_note || '확인 필요', paid: x.paid, src: x.source !== 'user' ? '운영자 등록' : '사용자 제보', url: x.url, id: x.id, i: Date.parse(x.created_at) }));
+    contests = (data || []).map((x, i) => ({ t: x.title, type: x.type, field: x.field, tg: x.target, start: x.start || null, due: x.due, host: x.host || '-', record: x.record_note || '확인 필요', paid: x.paid, src: x.source !== 'user' ? '운영자 등록' : '사용자 제보', url: x.url, id: x.id, i: Date.parse(x.created_at) }));
     renderC();
   }
   window.renderC = function () {
@@ -1417,9 +1423,9 @@ tHs();
     L = L.filter(x => (!ft || x.type === ft) && (!ff || x.field === ff) && (!fg || x.tg === fg) && (!$('f_open').checked || dday(x.due) !== '마감'));
     L.sort($('f_sort').value === 'd' ? (a, b) => a.due.localeCompare(b.due) : (a, b) => b.i - a.i);
     window._cl = L; $('c_list').innerHTML = L.length ? L.map((x, ix) => { const dd = dday(x.due); return `<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><h3 style="margin:0"><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:none">${esc(x.t)}</a> ${x.paid ? '<span class="badge b-bad">유료·광고</span>' : ''}</h3>
-      <p class="muted" style="margin:4px 0">${esc(x.type)} · ${esc(x.field)} · ${esc(x.tg)} · 주최 ${esc(x.host)} · 마감 ${x.due} · 출처: ${x.src} · <a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="color:var(--ac)">원문 보기</a></p>
+      <p class="muted" style="margin:4px 0">${esc(x.type)} · ${esc(x.field)} · ${esc(x.tg)} · 주최 ${esc(x.host)} · ${cPer(x)} · 출처: ${x.src} · <a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="color:var(--ac)">원문 보기</a></p>
       <span class="badge b-info">생기부: ${esc(x.record)}</span></div>
-      <div style="text-align:right"><span class="big" style="font-size:22px;color:${dd === '마감' ? '#9a9a9a' : /^D-[0-7]$|D-DAY/.test(dd) ? 'var(--bad)' : '#111'}">${dd}</span><br><button class="btn ghost sm" onclick="icsDl(${ix})">캘린더 추가</button> <button class="btn ghost sm" onclick="reportContest('${x.id}')">신고</button></div></div></div>`; }).join('') : '<div class="card muted">조건에 맞는 항목이 없습니다.</div>';
+      <div style="text-align:right">${cBig(x, dd, '#111')}<button class="btn ghost sm" onclick="icsDl(${ix})">캘린더 추가</button> <button class="btn ghost sm" onclick="reportContest('${x.id}')">신고</button></div></div></div>`; }).join('') : '<div class="card muted">조건에 맞는 항목이 없습니다.</div>';
   };
   window.reportContest = async function (id) {
     const reason = prompt('신고 사유를 적어 주세요. (마감됨, 정보 오류, 광고 등)'); if (!reason) return;
@@ -1428,8 +1434,9 @@ tHs();
   window.submitContest = async function () {
     const t = $('n_title').value.trim(), u = $('n_url').value.trim(), d = $('n_due').value;
     if (!t || !/^https?:\/\/.+\..+/.test(u) || !d) { $('n_out').innerHTML = '<p class="badge b-bad">이름, 올바른 원문 링크, 마감일은 필수입니다.</p>'; return; }
+    if (cStErr()) { $('n_out').innerHTML = '<p class="badge b-bad">접수 시작일이 마감일보다 늦습니다.</p>'; return; }
     try {
-      const r = await fn('submit-contest', { title: t, url: u, type: $('n_type').value, field: $('n_field').value, target: $('n_tg').value, due: d, paid: $('n_paid').checked });
+      const r = await fn('submit-contest', { title: t, url: u, type: $('n_type').value, field: $('n_field').value, target: $('n_tg').value, start: $('n_start').value || null, due: d, paid: $('n_paid').checked });
       $('n_out').innerHTML = `<p class="badge ${r.duplicate ? 'b-warn' : 'b-ok'}">${r.duplicate ? '이미 등록되었거나 검토 중인 항목입니다.' : '제보가 접수되었습니다. 운영자 승인 후 게시됩니다.'}</p>`;
     } catch (e) { $('n_out').innerHTML = `<p class="badge b-bad">${esc(e.message)}</p>`; }
   };
