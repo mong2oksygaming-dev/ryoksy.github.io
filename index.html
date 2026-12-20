@@ -36,7 +36,7 @@ RB={서울:'11',부산:'21',대구:'22',인천:'23',광주:'24',대전:'25',울�
 <title>입시나침반 | 내신 등급 계산기 · 생기부 바이트 계산기</title>
 <meta name="description" content="내신 5등급제·9등급제 계산기, 나이스 생기부 바이트 계산기, 진로·진학 정보, 학생 대회·제도 정보를 한곳에서.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--k:#111;--k2:#2b2b2b;--tx:#1a1a1a;--sub:#6b6b6b;--mute:#9a9a9a;--line:#e5e5e2;--line2:#cfcfcb;--bg:#fafaf8;--paper:#fff;--soft:#f3f3f0;--bad:#8a2b2b;--ac:#111;--ac2:#000;--serif:'Noto Serif KR',serif}
@@ -319,6 +319,158 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
 .bkd{margin-top:8px;padding:10px 12px;background:var(--accent-soft);font-size:14px}.bkd .bk{border-color:#d9e1ea}
 .chip{display:inline-block;margin:4px 6px 0 0;padding:4px 10px;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:14px;cursor:pointer;font-family:inherit}.chip:hover{border-color:var(--accent);color:var(--accent)}
 .skf{padding:14px 0;border-bottom:1px solid var(--line)}.skf .w{display:inline-block;margin:2px 4px 2px 0}
+
+/* =====================================================================
+   디자인 정제 (Aesop·Linear 참고) — 색 체계 유지, 타이포·여백·질감만 조정
+   ===================================================================== */
+:root{--sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--latin:'Inter',Pretendard,sans-serif;--r:6px;--ease:cubic-bezier(.2,.7,.2,1);--sh:0 1px 2px rgba(17,17,17,.04),0 8px 24px -12px rgba(17,17,17,.10)}
+body{background:var(--bg);font-feature-settings:"ss01","tnum" 0;text-rendering:optimizeLegibility}
+h1,h2,.logo,.big,article h2{font-feature-settings:"palt"}
+h1{font-weight:500;letter-spacing:-.045em}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#d9d9d5;border:3px solid var(--bg);border-radius:10px}::-webkit-scrollbar-track{background:transparent}
+
+/* 헤더: 유리 질감 + 얇은 선 */
+header{background:rgba(250,250,248,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid rgba(17,17,17,.07)}
+.hin{height:64px}
+.logo{font-size:20px;font-weight:600;letter-spacing:-.035em}
+nav button{font-size:13.5px;letter-spacing:-.01em;transition:color .2s var(--ease)}
+nav button.on:after{height:1px}
+.search{border-bottom-color:rgba(17,17,17,.14);font-size:13.5px;transition:border-color .2s,width .3s var(--ease)}
+.qr{border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 48px -16px rgba(17,17,17,.22);padding:6px;top:calc(100% + 12px)}
+.qr button{border:0;border-radius:6px;padding:10px 12px}
+#userState{font-family:var(--latin);font-size:11.5px;letter-spacing:.02em;border-color:rgba(17,17,17,.14);border-radius:999px;padding:5px 14px;transition:border-color .2s,color .2s}
+#userState:hover{border-color:var(--k);color:var(--k)}
+.adm{border-radius:999px;font-family:var(--latin);letter-spacing:.04em}
+
+/* 본문 리듬 */
+.topbar{padding-top:32px}
+.crumb{font-family:var(--latin);font-size:11px;letter-spacing:.2em}
+.tab.on{animation:fu .5s var(--ease)}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pagehead{padding:36px 0 40px;border-bottom:1px solid rgba(17,17,17,.85);margin-bottom:44px}
+.pagehead h1{font-size:44px;line-height:1.2}
+.pagehead .lead{font-size:14.5px;line-height:1.8}
+h2{letter-spacing:-.03em}
+h3{letter-spacing:-.02em}
+
+/* 카드: 미세한 그림자와 둥근 모서리 */
+.card{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:40px 44px}
+.card .card{box-shadow:none;border-radius:4px}
+.notice{border-radius:0 var(--r) var(--r) 0}
+.gate{border-radius:10px;box-shadow:var(--sh);padding:44px 40px}
+
+/* 버튼·폼 */
+.btn{border-radius:var(--r);padding:12px 22px;font-size:13.5px;letter-spacing:-.005em;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+.btn:hover{box-shadow:0 6px 18px -8px rgba(17,17,17,.45)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost,.btn.line,.btn.g{border-color:rgba(17,17,17,.22)}
+.btn.ghost:hover,.btn.line:hover{border-color:var(--k)}
+.btn.sm{padding:7px 13px;font-size:12.5px}
+label{font-family:var(--sans);font-size:12px;letter-spacing:.02em}
+input,select,textarea{border-radius:var(--r);border-color:#dcdcd8;transition:border-color .2s,box-shadow .2s}
+input:hover,select:hover,textarea:hover{border-color:#bdbdb8}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(52,85,122,.10)}
+input[type=checkbox]{box-shadow:none!important}
+textarea{line-height:1.85}
+
+/* 표·탭·배지 */
+th{font-family:var(--latin);font-size:10.5px;letter-spacing:.14em;color:var(--mute)}
+td{transition:background .15s}
+tbody tr:hover td{background:rgba(17,17,17,.015)}
+.subnav{gap:6px;border-bottom:0;padding:4px;background:rgba(17,17,17,.04);border-radius:10px;display:inline-flex;max-width:100%;overflow-x:auto}
+.subnav button{padding:8px 16px;margin:0;border:0;border-radius:7px;font-size:13.5px;transition:background .2s,color .2s,box-shadow .2s}
+.subnav button.on{background:var(--paper);border:0;box-shadow:0 1px 2px rgba(17,17,17,.08),0 0 0 1px rgba(17,17,17,.04)}
+.badge{border-radius:999px;padding:3px 10px;letter-spacing:.01em}
+.chip{border-radius:999px}
+.big{font-weight:500;letter-spacing:-.04em}
+
+/* 홈: 히어로 */
+.hero{gap:96px;padding:96px 0 104px;border-bottom:1px solid rgba(17,17,17,.85);align-items:center}
+.hero .kicker{display:flex;align-items:center;gap:14px;font-family:var(--latin);font-size:11px;font-weight:500;letter-spacing:.26em;color:var(--accent);margin-bottom:36px}
+.hero .kicker:before{content:"";width:28px;height:1px;background:currentColor}
+.hero h1{font-size:clamp(44px,5.4vw,74px);line-height:1.14;letter-spacing:-.05em;margin-bottom:34px}
+.hero p{font-size:16px;line-height:1.85;max-width:470px;margin-bottom:44px}
+.hero .cta .btn{padding:14px 26px}
+.figure{position:relative;border:1px solid var(--line);border-radius:14px;padding:40px 40px 36px;background:linear-gradient(180deg,#fff 0%,#fbfbf9 100%);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 30px 60px -30px rgba(17,17,17,.18),0 12px 24px -16px rgba(17,17,17,.08);overflow:hidden}
+.figure:before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;height:90%;background:radial-gradient(closest-side,rgba(52,85,122,.10),transparent);pointer-events:none}
+.figure>*{position:relative}
+.figure .cap{font-family:var(--latin);font-size:10.5px;letter-spacing:.18em}
+.figure .num{font-size:104px;font-weight:500;letter-spacing:-.06em}
+.figure .num small{font-family:var(--sans);font-size:18px;font-weight:500;color:var(--sub);margin-left:10px;letter-spacing:-.01em}
+.scale{border:0;gap:6px}
+.scale span{border:1px solid var(--line)!important;border-radius:999px;padding:6px 0;font-family:var(--latin);font-size:11.5px;color:var(--sub);transition:all .3s var(--ease)}
+.scale span.on{border-color:var(--accent)!important}
+.figure dl{padding-top:24px;border-top:1px solid var(--line);font-size:13.5px}
+
+/* 홈: 특징·서비스 */
+.facts{border-bottom:1px solid var(--line)}
+.facts div{padding:40px 32px 40px 0}
+.facts div+div{padding-left:32px}
+.facts b{font-family:var(--serif);font-weight:500;font-size:17px;letter-spacing:-.03em;margin-bottom:6px}
+.facts span{font-size:13px;line-height:1.7}
+.sec{grid-template-columns:300px 1fr;gap:72px;padding:112px 0}
+.sec .lab{font-family:var(--latin);font-size:11px;font-weight:500;letter-spacing:.26em;position:sticky;top:110px;align-self:start}
+.sec .lab h2{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.3;letter-spacing:-.045em;margin-top:20px}
+.svc{border-top:1px solid rgba(17,17,17,.85)}
+.svc a{grid-template-columns:72px 1fr 1.4fr 48px;padding:36px 0;transition:background .35s var(--ease),padding .35s var(--ease)}
+.svc a:hover{background:transparent;padding-left:14px}
+.svc .no{font-family:var(--latin);font-size:11.5px;letter-spacing:.14em;color:var(--mute);padding-left:0}
+.svc h3{font-size:24px;letter-spacing:-.04em}
+.svc p{font-size:13.5px;line-height:1.75}
+.svc .ar{width:28px;transition:width .35s var(--ease),background .2s}
+.svc a:hover .ar{width:44px;background:var(--accent)}
+
+/* 홈: 마무리 띠 */
+.closing{position:relative;overflow:hidden;border-radius:16px;padding:88px 72px;margin:96px 0 24px;background:#111}
+.closing:before{content:"";position:absolute;inset:auto -10% -60% 30%;height:140%;background:radial-gradient(closest-side,rgba(52,85,122,.55),transparent 70%);pointer-events:none}
+.closing:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/64px 64px;mask-image:linear-gradient(90deg,transparent,#000 60%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);pointer-events:none}
+.closing>*{position:relative;z-index:1}
+.closing h2{font-weight:500;font-size:36px;letter-spacing:-.045em}
+.closing p{color:#9a9a9a}
+.closing .btn{border-radius:999px;padding:14px 28px}
+
+/* 목록·해설 */
+#c_list .card{border-radius:0;box-shadow:none;padding:30px 6px;transition:background .25s var(--ease)}
+#c_list .card:hover{background:rgba(255,255,255,.7)}
+.art-list li{font-weight:500;letter-spacing:-.03em;padding:28px 4px}
+article h2{font-weight:500;letter-spacing:-.04em}
+article p{line-height:2}
+.mysec>h2{font-weight:500;letter-spacing:-.035em}
+.mstats .v{font-weight:500}
+.chartwrap{border-radius:var(--r);box-shadow:var(--sh)}
+.savebox{border-radius:0 var(--r) var(--r) 0}
+
+/* 푸터 */
+footer{padding:88px 0 44px;background:#0e0e0e}
+footer .logo{font-weight:500;font-size:26px}
+footer a{font-size:13px;letter-spacing:-.005em;transition:color .2s}
+footer p{border-top-color:#232323;font-size:12px;letter-spacing:.01em}
+
+@media(max-width:1180px){.hero{gap:56px}.sec{grid-template-columns:240px 1fr;gap:48px}}
+@media(max-width:900px){
+ .hin{height:58px}
+ header{background:rgba(250,250,248,.86)}
+ .topbar{padding-top:22px}
+ .pagehead h1{font-size:32px}
+ .hero{gap:40px;padding:44px 0 56px}
+ .hero h1{font-size:40px;line-height:1.18}
+ .figure{padding:28px 24px;border-radius:12px}
+ .figure .num{font-size:76px}
+ .facts div{padding:24px 14px 24px 0!important}
+ .facts div:nth-child(even){padding-left:14px!important}
+ .sec{grid-template-columns:1fr;gap:28px;padding:64px 0}
+ .sec .lab{position:static}
+ .sec .lab h2{font-size:28px}
+ .svc a{grid-template-columns:44px 1fr 30px;padding:26px 0}
+ .svc a:hover{padding-left:0}
+ .svc h3{font-size:20px}
+ .closing{padding:48px 28px;border-radius:12px;margin-top:64px}
+ .closing h2{font-size:26px}
+ .card{padding:26px 20px}
+ .subnav{display:flex}
+ nav button{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
 </head>
@@ -353,9 +505,9 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
    <div class="cta"><button class="btn" onclick="go('calc')">내신 등급 계산</button><button class="btn ghost" onclick="go('career')">진로·진학</button></div>
   </div>
   <div class="figure">
-   <div class="cap">EXAMPLE · 5과목 · 단위수 반영 평균</div>
-   <div class="num">1.8<small>등급</small></div>
-   <div class="scale"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></div>
+   <div class="cap" id="hcap">EXAMPLE · 5과목 · 단위수 반영 평균</div>
+   <div class="num"><span id="hv">1.8</span><small>등급</small></div>
+   <div class="scale" id="hsc"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></div>
    <dl><dt>총 단위수</dt><dd>18</dd><dt>등급제</dt><dd>5등급제 (2025 고1부터)</dd><dt>계산식</dt><dd>Σ(등급×단위수) ÷ Σ단위수</dd></dl>
   </div>
  </div>
@@ -555,7 +707,7 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
  <div class="card">
   <div class="row">
    <div><label>구분</label><select id="f_type"><option value="">전체</option><option>대회</option><option>제도</option></select></div>
-   <div><label>분야</label><select id="f_field"><option value="">전체</option><option>과학</option><option>SW·AI</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
+   <div><label>분야</label><select id="f_field"><option value="">전체</option><option>수학</option><option>물리</option><option>화학</option><option>생명과학</option><option>지구과학·천문</option><option value="과학">과학(통합·기타)</option><option>SW·AI</option><option>공학·로봇</option><option>의약·보건</option><option>환경·에너지</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
    <div><label>대상</label><select id="f_tg"><option value="">전체</option><option>중학생</option><option>고등학생</option><option>대학생</option></select></div>
    <div><label>정렬</label><select id="f_sort"><option value="d">마감 임박순</option><option value="n">최신 등록순</option></select></div>
   </div>
@@ -571,7 +723,7 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
   </div>
   <div class="row">
    <div><label>구분</label><select id="n_type"><option>대회</option><option>제도</option></select></div>
-   <div><label>분야</label><select id="n_field"><option>과학</option><option>SW·AI</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
+   <div><label>분야</label><select id="n_field"><option>수학</option><option>물리</option><option>화학</option><option>생명과학</option><option>지구과학·천문</option><option value="과학">과학(통합·기타)</option><option>SW·AI</option><option>공학·로봇</option><option>의약·보건</option><option>환경·에너지</option><option>인문·사회</option><option>예술</option><option>장학·지원</option></select></div>
    <div><label>대상</label><select id="n_tg"><option>고등학생</option><option>중학생</option><option>대학생</option></select></div>
    <div><label>접수 마감일</label><input id="n_due" type="date"></div>
   </div>
@@ -918,6 +1070,10 @@ function applyFeat(f){f=f||{};LS.set('ipsi_ft',f);FOFF.clear();FTS.forEach(t=>{i
  [...document.querySelectorAll('.svc a:not(.ft-off)')].forEach((a,i)=>a.querySelector('.no').textContent=String(i+1).padStart(2,'0'));
  const c=document.querySelector('.tab.on');if(c&&OFF(c.id))go('home')}
 applyFeat(LS.get('ipsi_ft',{}));
+/* 홈 예시 등급: 월·일마다 바뀜 (1.0 이상 4.0 미만) */
+(()=>{const n=new Date(),m=n.getMonth()+1,d=n.getDate(),v=(10+(m*37+d*101+m*d*7)%30)/10;
+ $('hv').textContent=v.toFixed(1);$('hcap').textContent=`EXAMPLE · ${m}.${d} · 5과목 · 단위수 반영 평균`;
+ [...$('hsc').children].forEach((e,i)=>e.classList.toggle('on',i+1===Math.round(v)))})();
 const route=()=>{const t=location.hash.slice(1);if(t&&t!=='policy'&&CR[t]&&!$(t).classList.contains('on'))go(t)};
 window.addEventListener('hashchange',route);window.addEventListener('load',route);
 
