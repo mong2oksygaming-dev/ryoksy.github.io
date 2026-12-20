@@ -67,6 +67,8 @@ nav button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;heig
 .qr button:hover,.qr button.on{background:var(--soft)}
 .qr small{display:block;font-size:12px;color:var(--mute)}
 .qr p{margin:0;padding:12px 14px;font-size:13px;color:var(--mute)}
+.adm{font-size:12px;font-weight:600;letter-spacing:.06em;color:#fff;background:var(--accent,#34557a);border:1px solid var(--accent,#34557a);padding:5px 12px;white-space:nowrap;text-decoration:none}.adm:hover{background:#111;border-color:#111}
+.sidefoot .adm:not(.hide){display:inline-block;margin-top:12px}
 #userState{font-size:12px;letter-spacing:.06em;color:var(--sub);border:1px solid var(--line2);padding:5px 12px;white-space:nowrap}
 
 /* ---------- 본문 ---------- */
@@ -168,6 +170,8 @@ article p{font-size:16.5px;line-height:1.95;margin:0 0 18px;color:#262626}
 .scale span{flex:1;text-align:center;font-size:12px;padding:7px 0;border-right:1px solid var(--k)}.scale span:last-child{border-right:0}
 .scale span.on{background:var(--k);color:#fff}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.no-contest .ft-contest{display:none!important}
+.no-contest .facts{grid-template-columns:repeat(3,1fr)}
 .facts div{padding:30px 28px 30px 0}
 .facts div+div{padding-left:28px;border-left:1px solid var(--line)}
 .facts b{display:block;font-size:15px;color:var(--k);margin-bottom:4px}
@@ -245,7 +249,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px;margin-top:16px}
  .hero h1{font-size:36px}
  .figure{border-left:0;border-top:1px solid var(--line);padding:32px 0 0}
  .figure .num{font-size:72px}
- .facts{grid-template-columns:1fr 1fr}.facts div{padding:22px 16px 22px 0!important;border-left:0!important}
+ .facts,.no-contest .facts{grid-template-columns:1fr 1fr}.facts div{padding:22px 16px 22px 0!important;border-left:0!important}
  .facts div:nth-child(even){padding-left:16px!important;border-left:1px solid var(--line)!important}
  .facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
  .sec{grid-template-columns:1fr;gap:28px;padding:48px 0}
@@ -329,11 +333,11 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
    <button data-t="calc">성적 계산기</button>
    <button data-t="saeng">생기부 도우미</button>
    <button data-t="career">진로·진학</button>
-   <button data-t="contest">대회·제도</button>
+   <button data-t="contest" class="ft-contest">대회·제도</button>
    <button data-t="my">마이페이지</button>
-   <div class="sidefoot"><b>내 상태</b><span class="ustate">비회원</span></div>
+   <div class="sidefoot"><b>내 상태</b><span class="ustate">비회원</span><br><a class="adm admin-only hide" href="admin.html">운영자 화면 →</a></div>
   </nav>
-  <div class="hright"><div class="hs"><input id="q" class="search" type="search" placeholder="대학·학과·기능 검색" autocomplete="off" aria-label="사이트 검색"><div id="qr" class="qr hide"></div></div><span id="userState" style="cursor:pointer" onclick="go('my')" title="마이페이지">비회원</span></div>
+  <div class="hright"><div class="hs"><input id="q" class="search" type="search" placeholder="대학·학과·기능 검색" autocomplete="off" aria-label="사이트 검색"><div id="qr" class="qr hide"></div></div><a class="adm admin-only hide" href="admin.html" title="운영자 화면">운영자</a><span id="userState" style="cursor:pointer" onclick="go('my')" title="마이페이지">비회원</span></div>
  </div>
 </header>
 <div class="dim" id="dim" onclick="toggleNav(false)"></div>
@@ -345,7 +349,7 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
   <div>
    <div class="kicker">FOR THE 2028 ADMISSIONS</div>
    <h1>입시의 방향을<br>숫자와 근거로<br>정리합니다.</h1>
-   <p>내신 평균 등급 계산, 생기부 바이트 확인, 진로·진학 정보, 대회와 지원 제도까지. 고등학생을 위한 입시 도구를 모두 무료로 제공합니다.</p>
+   <p>내신 평균 등급 계산, 생기부 바이트 확인, 진로·진학 정보<span class="ft-contest">, 대회와 지원 제도</span>까지. 고등학생을 위한 입시 도구를 모두 무료로 제공합니다.</p>
    <div class="cta"><button class="btn" onclick="go('calc')">내신 등급 계산</button><button class="btn ghost" onclick="go('career')">진로·진학</button></div>
   </div>
   <div class="figure">
@@ -359,14 +363,14 @@ mark.k-info{background:var(--accent-soft);color:inherit;border-bottom:1px dashed
   <div><b>단위수 반영</b><span>과목별 평균 등급을 바로 계산합니다</span></div>
   <div><b>나이스 바이트 기준</b><span>남은 바이트를 실시간으로</span></div>
   <div><b>진로·진학 정보</b><span>커리어넷·도서관 정보나루 연동</span></div>
-  <div><b>마감일 순 정렬</b><span>대회와 제도를 마감 임박순으로</span></div>
+  <div class="ft-contest"><b>마감일 순 정렬</b><span>대회와 제도를 마감 임박순으로</span></div>
  </div>
  <div class="sec">
   <div class="lab">SERVICES<h2>필요한 것만,<br>정확하게.</h2></div>
   <div class="svc">
    <a onclick="go('calc')"><span class="no">01</span><h3>성적 계산기</h3><p>석차로 등급 환산, 단위수 반영 평균, 목표 등급 역산, 기록 저장</p><span class="ar"></span></a>
    <a onclick="go('saeng')"><span class="no">02</span><h3>생기부 도우미</h3><p>나이스 바이트 계산, 바이트 기준 직접 설정</p><span class="ar"></span></a>
-   <a onclick="go('contest')"><span class="no">03</span><h3>대회·제도</h3><p>학생 대상 대회와 지원 제도, 생기부 기재 가능 여부까지</p><span class="ar"></span></a>
+   <a class="ft-contest" onclick="go('contest')"><span class="no">03</span><h3>대회·제도</h3><p>학생 대상 대회와 지원 제도, 생기부 기재 가능 여부까지</p><span class="ar"></span></a>
    <a onclick="go('career')"><span class="no">04</span><h3>진로·진학</h3><p>학과 추천·대학 비교, 등급별 입결, 진로 도서, 적성 검사</p><span class="ar"></span></a>
   </div>
  </div>
@@ -825,7 +829,7 @@ privacy:`<h2>개인정보처리방침</h2><p class="muted">시행일: ${OP.d?esc
 terms:`<h2>이용약관</h2><p>1. 계산기와 안내는 참고용이며, 실제 성적과 입시 결과는 학교와 대학의 공식 기준을 따릅니다.<br>2. 입결 정보는 공개 자료를 정리한 것으로 올해 모집 인원과 전형 방법에 따라 달라질 수 있습니다.<br>3. 허위 정보, 광고성 정보, 타인의 권리를 침해하는 제보는 삭제되고 이용이 제한될 수 있습니다.<br>4. 대회·제도 정보는 원문 링크를 기준으로 하며, 일정은 반드시 주최 측 공지를 확인하세요.<br>5. 이용자는 언제든지 탈퇴할 수 있으며, 탈퇴 시 저장한 성적 기록은 삭제됩니다.</p>`,
 about:`<h2>사이트 소개</h2><p>입시나침반은 고등학생이 내신 평균 등급을 계산하고, 생기부 바이트를 확인하고, 진로·진학 정보와 대회·제도를 찾을 수 있도록 돕는 무료 사이트입니다.</p>`};
 function showPolicy(k){$('policyBody').innerHTML=POL[k];go('policy')}
-function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(제보, 성적 기록)를 모두 지울까요?')){['pool','mine','registry','banned','certHashes','cPending','cApproved','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
+function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(제보, 성적 기록)를 모두 지울까요?')){['pool','mine','registry','banned','cPending','cApproved','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
 
 /* ---------- 입결 데이터 ---------- */
 let ADM=[];
@@ -903,7 +907,13 @@ async function saveAvg(){const L=window._lastAvg,sys=+$('gs_sys').value,t=readTe
 
 /* 마이페이지 */
 let MY={recs:[],sys:null,cmp:''};
-const _go=go;go=function(t){_go(t);if(t==='my')renderMyPage()};
+const _go=go;go=function(t){if(t==='contest'&&NC())t='home';_go(t);if(t==='my')renderMyPage()};
+/* 기능 on/off (운영자 화면 설정, 캐시: localStorage ipsi_ft) */
+const NC=()=>document.body.classList.contains('no-contest');
+function applyFeat(f){f=f||{};const off=f.contest===false;document.body.classList.toggle('no-contest',off);LS.set('ipsi_ft',f);
+ [...document.querySelectorAll('.svc a')].filter(a=>getComputedStyle(a).display!=='none').forEach((a,i)=>a.querySelector('.no').textContent=String(i+1).padStart(2,'0'));
+ if(off&&$('contest').classList.contains('on'))go('home')}
+applyFeat(LS.get('ipsi_ft',{}));
 const route=()=>{const t=location.hash.slice(1);if(t&&t!=='policy'&&CR[t]&&!$(t).classList.contains('on'))go(t)};
 window.addEventListener('hashchange',route);window.addEventListener('load',route);
 
@@ -915,7 +925,7 @@ function qGo(x){const i=$('q');$('qr').classList.add('hide');i.value='';i.blur()
  if(x.g==='policy')return showPolicy(x.b);go(x.g);if(x.b)document.querySelector(`[data-s=${x.b}]`).click()}
 function qShow(){const v=$('q').value.trim().toLowerCase(),o=$('qr');QA=-1;if(!v){o.classList.add('hide');return}
  const w=v.split(/\s+/),f=x=>w.every(t=>(x.l+' '+(x.k||'')).toLowerCase().includes(t));
- QR=[...QI.filter(x=>!x.t&&f(x)),...QI.filter(x=>x.t&&x.l.toLowerCase().startsWith(v)),...QI.filter(x=>x.t&&!x.l.toLowerCase().startsWith(v)&&f(x))].slice(0,QN);
+ QR=[...QI.filter(x=>!x.t&&f(x)&&!(x.g==='contest'&&NC())),...QI.filter(x=>x.t&&x.l.toLowerCase().startsWith(v)),...QI.filter(x=>x.t&&!x.l.toLowerCase().startsWith(v)&&f(x))].slice(0,QN);
  o.innerHTML=QR.length?QR.map((x,i)=>`<button data-i="${i}">${esc(x.l)}<small>${esc(x.h)}</small></button>`).join(''):'<p>검색 결과가 없습니다.</p>';o.classList.remove('hide')}
 $('q').oninput=qShow;$('q').onfocus=qShow;
 $('q').onkeydown=e=>{const B=[...$('qr').querySelectorAll('button')];
@@ -1217,11 +1227,18 @@ tHs();
   }
   window.API = fn;
 
+  // 기능 on/off 설정 (site_settings.features)
+  sb.from('site_settings').select('value').eq('key', 'features').maybeSingle()
+    .then(({ data, error }) => { if (!error) applyFeat((data && data.value) || {}); });
+
   async function refreshUser() {
     const { data: { user } } = await sb.auth.getUser();
     const t = user ? (user.email || '로그인됨') : '비회원';
     $('userState').textContent = t;
     document.querySelectorAll('.ustate').forEach(e => e.textContent = t);
+    let a = false;
+    if (user) try { const { data } = await sb.rpc('is_admin'); a = !!data; } catch (e) {}
+    document.querySelectorAll('.admin-only').forEach(e => e.classList.toggle('hide', !a));
     return user;
   }
   sb.auth.onAuthStateChange(() => refreshUser());
@@ -1231,7 +1248,7 @@ tHs();
   let contests = [];
   async function loadContests() {
     const { data } = await sb.from('contests').select('*').eq('status', 'approved').order('due', { ascending: true }).limit(500);
-    contests = (data || []).map((x, i) => ({ t: x.title, type: x.type, field: x.field, tg: x.target, due: x.due, host: x.host || '-', record: x.record_note || '확인 필요', paid: x.paid, src: x.source === 'ai' ? '운영자 등록' : '사용자 제보', url: x.url, id: x.id, i: Date.parse(x.created_at) }));
+    contests = (data || []).map((x, i) => ({ t: x.title, type: x.type, field: x.field, tg: x.target, due: x.due, host: x.host || '-', record: x.record_note || '확인 필요', paid: x.paid, src: x.source !== 'user' ? '운영자 등록' : '사용자 제보', url: x.url, id: x.id, i: Date.parse(x.created_at) }));
     renderC();
   }
   window.renderC = function () {
