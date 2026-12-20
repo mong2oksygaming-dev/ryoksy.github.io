@@ -267,7 +267,7 @@ if(LIVE){
 const VIEWS={
  contests:{t:'대회·제도 승인',d:'AI 수집과 사용자 제보를 확인한 뒤 게시합니다. 마감일, 주최, 생기부 기재 여부는 승인 전에 고칠 수 있습니다.'},
  reports:{t:'신고',d:'게시된 대회·제도에 대한 이용자 신고입니다. 내용을 확인하고 게시를 내리거나 처리 완료로 닫으세요.'},
- settings:{t:'사이트 설정',d:'사이트 메뉴를 켜고 끕니다. 바꾸면 사이트(index)에 바로 반영됩니다.'},
+ settings:{t:'사이트 설정',d:'사이트 화면을 켜고 끕니다. 끈 화면은 메뉴, 홈 소개, 검색 결과에서 사라지고 주소로 접속해도 홈으로 이동합니다. 홈은 끌 수 없습니다.'},
  add:{t:'직접 등록',d:'운영자가 등록한 항목은 승인 단계 없이 바로 게시됩니다. 원문 링크와 마감일은 반드시 확인하세요.'}};
 let VIEW='contests',S={p:[],rp:[],pub:0},F={q:'',src:''};
 
@@ -321,7 +321,12 @@ async function takeDown(cid,rid){if(!await ask('게시를 내릴까요?','사이
  try{await api.setContest(cid,{status:'rejected'});await api.closeReport(rid);await leave('row_rp'+rid);toast('게시를 내리고 신고를 닫았습니다.');refresh()}catch(e){toast(e.message,'err')}}
 async function closeRp(id){try{await api.closeReport(id);await leave('row_rp'+id);toast('신고를 닫았습니다.');refresh()}catch(e){toast(e.message,'err')}}
 
-const FT=[['contest','대회·제도','끄면 사이트 메뉴, 홈 소개, 검색 결과에서 대회·제도가 사라지고 해당 화면 접속 시 홈으로 이동합니다. 등록된 항목과 제보는 그대로 보관됩니다.']];
+const FT=[
+ ['calc','성적 계산기','석차→등급, 평균 등급, 목표 등급 역산, 성적 저장 화면입니다.'],
+ ['saeng','생기부 도우미','바이트 계산기와 문장 점검 화면입니다.'],
+ ['career','진로·진학','학과 추천, 대학 비교, 입결, 진로 도서, 적성 검사 화면입니다. 끄면 헤더 검색의 대학·입결 결과도 숨겨집니다.'],
+ ['contest','대회·제도','대회·제도 목록과 제보 화면입니다. 등록된 항목과 제보는 그대로 보관됩니다.'],
+ ['my','마이페이지','로그인·회원가입, 성적 기록, 계정 관리 화면입니다. 끄면 새 로그인과 성적 저장을 할 수 없습니다.']];
 let FV={};
 async function vSettings(){
  $('view').innerHTML=`<div class="toolbar"><div class="t">메뉴 공개 설정</div></div><div class="empty" style="padding:40px">불러오는 중…</div>`;
