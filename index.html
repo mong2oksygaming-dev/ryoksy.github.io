@@ -651,6 +651,7 @@ body.at-home .crumb{color:#6f6a62}
    <div id="b_cwrap" class="hide"><label>제한 바이트</label><input id="b_custom" type="number" value="750"></div>
   </div>
   <label>내용</label><textarea id="b_txt" placeholder="여기에 문장을 붙여 넣으세요."></textarea>
+  <p class="muted" style="margin:6px 0 0;font-size:12px">이 브라우저에 자동 임시저장 · <a style="cursor:pointer;text-decoration:underline" onclick="draftClear('b_txt')">지우기</a></p>
   <div style="margin-top:10px" class="bar"><i id="b_bar" style="width:0"></i></div>
   <div class="row" style="margin-top:10px">
    <div><div class="muted">바이트</div><div class="big" id="b_b">0</div></div>
@@ -670,8 +671,9 @@ body.at-home .crumb{color:#6f6a62}
 
  <div class="sub" id="s2"><div class="card">
   <h2>생기부 문장 점검</h2>
-  <div class="notice">기재 제한 표현과 맞춤법이 의심되는 곳을 <b>찾아 표시만</b> 합니다. 문장을 대신 쓰거나 고쳐 주지 않으며, 수정은 직접 합니다. 입력한 문장은 서버로 전송되지 않고 이 브라우저에서만 처리됩니다. 단, "사전 확인"을 누른 단어 하나만 국립국어원 사전 조회를 위해 전송됩니다.</div>
+  <div class="notice">기재 제한 표현과 맞춤법이 의심되는 곳을 <b>찾아 표시만</b> 합니다. 문장을 대신 쓰거나 고쳐 주지 않으며, 수정은 직접 합니다. 입력한 문장은 서버로 전송되지 않고 이 브라우저에서만 처리되며 임시저장됩니다. 단, "사전 확인"을 누른 단어 하나만 국립국어원 사전 조회를 위해 전송됩니다.</div>
   <label>점검할 내용</label><textarea id="sk_txt" placeholder="세특, 창체 등 점검할 문장을 붙여 넣으세요. 실명·학교명은 지우고 붙여 넣는 것을 권합니다."></textarea>
+  <p class="muted" style="margin:6px 0 0;font-size:12px">이 브라우저에 자동 임시저장 · <a style="cursor:pointer;text-decoration:underline" onclick="draftClear('sk_txt')">지우기</a></p>
   <div class="sklg"><label><input type="checkbox" id="sk_c1" checked><mark class="k-bad">기재 불가</mark><mark class="k-warn">확인 필요</mark></label><label><input type="checkbox" id="sk_c2" checked><mark class="k-sp">맞춤법·띄어쓰기</mark></label><label><input type="checkbox" id="sk_c3" checked><mark class="k-info">문체·참고</mark></label></div>
   <p><button class="btn" onclick="skRun()">점검하기</button></p>
   <div id="sk_out"></div>
@@ -803,12 +805,13 @@ body.at-home .crumb{color:#6f6a62}
  <div class="pagehead"><h1>마이페이지</h1><p class="lead">저장한 성적의 변화와 내 계정 정보를 한곳에서 확인합니다.</p></div>
  <div id="my_gate"></div>
  <div id="my_body">
-  <div class="subnav" data-g="my"><button data-s="m1" class="on">성적 추이</button><button data-s="m2">성적 기록</button><button data-s="m3">내 정보</button><button data-s="m4">목표 대학</button><button data-s="m5">대회 달력</button></div>
+  <div class="subnav" data-g="my"><button data-s="m1" class="on">성적 추이</button><button data-s="m2">성적 기록</button><button data-s="m3">내 정보</button><button data-s="m4">목표 대학</button><button data-s="m5">대회 달력</button><button data-s="m6">활동 기록</button></div>
   <div class="sub on" id="m1"></div>
   <div class="sub" id="m2"></div>
   <div class="sub" id="m3"></div>
   <div class="sub" id="m4"></div>
   <div class="sub" id="m5"></div>
+  <div class="sub" id="m6"></div>
  </div>
 </section>
 
@@ -1051,8 +1054,9 @@ privacy:`<h2>개인정보처리방침</h2><p class="muted">시행일: ${OP.d?esc
 <tr><td>성적 기록</td><td>시험 구분(학년·학기·중간/기말), 과목, 등급, 상위 비율, 단위수</td><td>마이페이지 성적 추이 제공 (본인만 열람, 통계·추천에 사용하지 않음)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
 <tr><td>목표 대학</td><td>담아 둔 대학·모집단위와 입결 수치</td><td>마이페이지에서 내 위치 표시 (본인만 열람)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
 <tr><td>대회 달력</td><td>담아 둔 대회 이름, 일정, 링크</td><td>마이페이지 달력 표시 (본인만 열람)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
+<tr><td>활동 기록</td><td>학년·학기, 분류, 날짜, 활동 이름과 내용</td><td>마이페이지 기록 보관 (본인만 열람)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
 <tr><td>대회·제도 제보</td><td>제보한 이름, 링크, 분야, 마감일</td><td>운영자 검토 후 게시</td><td>검토 완료 후 게시물로 유지, 신고·삭제 요청 시 삭제</td></tr></table>
-<p class="muted">비회원으로 이용할 때 입력한 계산 값은 서버로 전송되지 않으며, 저장 기능을 쓰지 않으면 이 브라우저를 벗어나지 않습니다. 바이트 계산기에 붙여 넣은 문장도 서버로 전송하지 않습니다.</p>
+<p class="muted">비회원으로 이용할 때 입력한 계산 값은 서버로 전송되지 않으며, 저장 기능을 쓰지 않으면 이 브라우저를 벗어나지 않습니다. 바이트 계산기와 문장 점검에 입력한 글도 서버로 전송하지 않으며, 이 브라우저에 임시저장됩니다(지우기 또는 로그아웃 시 삭제). 활동 기록으로 직접 저장한 내용은 서버에 보관됩니다.</p>
 <h3>2. 이용자의 권리</h3><p>이용자는 언제든지 자신의 성적 기록을 열람·내보내기·삭제할 수 있고, 마이페이지에서 회원 탈퇴를 하면 성적 기록과 목표 대학이 즉시 삭제됩니다.</p>
 <h3>3. 만 14세 미만</h3><p>만 14세 미만은 회원으로 가입할 수 없습니다. 보호자가 삭제를 요청하면 지체 없이 처리합니다.</p>
 <h3>4. 제3자 제공·위탁</h3><p>개인정보를 제3자에게 판매하거나 제공하지 않습니다. 서버·데이터베이스 운영은 외부 업체(Supabase)에 위탁하며, 위탁 업체명과 데이터 보관 국가는 운영 전에 정확히 기재합니다.</p>
@@ -1061,7 +1065,7 @@ privacy:`<h2>개인정보처리방침</h2><p class="muted">시행일: ${OP.d?esc
 terms:`<h2>이용약관</h2><p>1. 계산기와 안내는 참고용이며, 실제 성적과 입시 결과는 학교와 대학의 공식 기준을 따릅니다.<br>2. 입결 정보는 공개 자료를 정리한 것으로 올해 모집 인원과 전형 방법에 따라 달라질 수 있습니다.<br>3. 허위 정보, 광고성 정보, 타인의 권리를 침해하는 제보는 삭제되고 이용이 제한될 수 있습니다.<br>4. 대회·제도 정보는 원문 링크를 기준으로 하며, 일정은 반드시 주최 측 공지를 확인하세요.<br>5. 이용자는 언제든지 탈퇴할 수 있으며, 탈퇴 시 저장한 성적 기록은 삭제됩니다.</p>`,
 about:`<h2>사이트 소개</h2><p>입시나침반은 고등학생이 내신 평균 등급을 계산하고, 생기부 바이트를 확인하고, 진로·진학 정보와 대회·제도를 찾을 수 있도록 돕는 무료 사이트입니다.</p>`};
 function showPolicy(k){$('policyBody').innerHTML=POL[k];go('policy')}
-function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(제보, 성적 기록)를 모두 지울까요?')){['pool','mine','registry','banned','cPending','cApproved','cal','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
+function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(제보, 성적 기록)를 모두 지울까요?')){['pool','mine','registry','banned','cPending','cApproved','cal','logs','dr_b_txt','dr_sk_txt','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
 
 /* ---------- 입결 데이터 ---------- */
 let ADM=[];
@@ -1092,6 +1096,10 @@ window.GR={
  async clear(){localStorage.removeItem('grades')},
  async account(){return{mode:'demo',email:null,since:null}},
  async needLogin(){return false},
+ async logs(){return LS.get('logs',[])},
+ async logAdd(a){LS.set('logs',[...LS.get('logs',[]),{...a,id:'a'+Date.now()}])},
+ async logSet(id,a){LS.set('logs',LS.get('logs',[]).map(e=>e.id===id?{...a,id}:e))},
+ async logDel(id){LS.set('logs',LS.get('logs',[]).filter(e=>e.id!==id))},
  async cal(){return LS.get('cal',[])},
  async calAdd(a){LS.set('cal',[...LS.get('cal',[]),{...a,id:'c'+Date.now()}])},
  async calDel(id){LS.set('cal',LS.get('cal',[]).filter(e=>e.id!==id))}
@@ -1182,13 +1190,36 @@ $('q').onkeydown=e=>{const B=[...$('qr').querySelectorAll('button')];
 $('qr').onmousedown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();qGo(QR[+b.dataset.i])}};
 $('q').onblur=()=>setTimeout(()=>$('qr').classList.add('hide'),150);
 ['k_q','k_g'].forEach(k=>$(k).onkeydown=e=>{if(e.key==='Enter')iRun()});$('k_sq').onkeydown=e=>{if(e.key==='Enter')sbRun()};$('k_bk').onkeydown=e=>{if(e.key==='Enter')bRun()};$('k_bk').oninput=()=>{if($('k_bk').value.trim())$('k_bt').value='k'};$('k_bt').onchange=()=>{if($('k_bt').value==='p')$('k_bk').value=''};$('k_bf').onchange=()=>{$('k_bk').value='';$('k_bt').value='p'};$('sk_txt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))skRun()};
+/* 임시저장 */
+const DR=['b_txt','sk_txt'];
+DR.forEach(id=>{const el=$(id);el.value=LS.get('dr_'+id,'');el.addEventListener('input',()=>{try{LS.set('dr_'+id,el.value)}catch(e){}})});updB();
+function draftClear(id){if(!$(id).value||!confirm('입력한 글을 지울까요?'))return;$(id).value='';localStorage.removeItem('dr_'+id);id==='b_txt'?updB():$('sk_out').innerHTML=''}
+const draftWipe=()=>DR.forEach(id=>{$(id).value='';localStorage.removeItem('dr_'+id)});
+/* 활동 기록 */
+const CATS=['자율','동아리','진로','세특','독서','대회','기타'];
+let AL=[],alEd=null;
+async function renderLog(){try{AL=(await GR.logs()).sort((a,b)=>(b.day||'').localeCompare(a.day||''));alEd=null;drawLog()}catch(e){$('m6').innerHTML=`<p class="badge b-bad">${esc(e.message)}</p>`}}
+function drawLog(){const x=alEd==null?{y:1,s:1,cat:CATS[0],day:new Date().toLocaleDateString('sv'),title:'',body:''}:AL[alEd],
+ op=(a,v,f)=>a.map(k=>`<option value="${k}"${k==v?' selected':''}>${f?f(k):k}</option>`).join('');
+ $('m6').innerHTML=`<div class="card"><div class="row"><div><label>학년</label><select id="al_y">${op([1,2,3],x.y,k=>k+'학년')}</select></div><div><label>학기</label><select id="al_s">${op([1,2],x.s,k=>k+'학기')}</select></div><div><label>분류</label><select id="al_c">${op(CATS,x.cat)}</select></div><div><label>날짜</label><input id="al_d" type="date" value="${esc(x.day||'')}"></div></div>
+ <label>활동 이름</label><input id="al_t" maxlength="100" value="${esc(x.title)}">
+ <label>한 일, 느낀 점</label><textarea id="al_b" maxlength="3000">${esc(x.body||'')}</textarea>
+ <p><button class="btn" id="al_go" onclick="logSave()">${alEd==null?'기록 추가':'수정 저장'}</button>${alEd==null?'':' <button class="btn ghost" onclick="alEd=null;drawLog()">취소</button>'}</p></div>
+ <h3>기록 ${AL.length}건</h3>${AL.map((e,i)=>`<div class="card"><b>${esc(e.title)}</b><p class="muted" style="margin:4px 0">${e.y}학년 ${e.s}학기 · ${esc(e.cat)}${e.day?' · '+e.day:''}</p><p style="white-space:pre-wrap;margin:0 0 10px">${esc(e.body||'')}</p>
+ <button class="btn ghost sm" onclick="alEd=${i};drawLog();$('m6').scrollIntoView()">수정</button> ${OFF('saeng')||!e.body?'':`<button class="btn ghost sm" onclick="logCheck(${i})">생기부 점검</button> `}<button class="btn ghost sm" onclick="logDel(${i})">삭제</button></div>`).join('')||'<p class="muted">활동 직후 짧게 남겨 두면 학기말 정리에 쓸 수 있습니다.</p>'}`}
+async function logSave(){const a={y:+$('al_y').value,s:+$('al_s').value,cat:$('al_c').value,day:$('al_d').value||null,title:$('al_t').value.trim(),body:$('al_b').value.trim()};
+ if(!a.title)return alert('활동 이름을 입력하세요.');$('al_go').disabled=true;
+ try{await(alEd==null?GR.logAdd(a):GR.logSet(AL[alEd].id,a));await renderLog()}catch(e){alert(e.message);$('al_go').disabled=false}}
+async function logDel(i){if(!confirm('이 기록을 삭제할까요?'))return;try{await GR.logDel(AL[i].id);await renderLog()}catch(e){alert(e.message)}}
+function logCheck(i){const t=$('sk_txt');if(t.value.trim()&&t.value!==AL[i].body&&!confirm('점검 칸의 기존 글을 덮어쓸까요?'))return;
+ t.value=AL[i].body;LS.set('dr_sk_txt',t.value);go('saeng');document.querySelector('[data-s=s2]').click();skRun()}
 async function renderMyPage(){
  if(await GR.needLogin()){$('my_body').classList.add('hide');$('my_gate').innerHTML=GR.loginHTML();return}
  $('my_gate').innerHTML='';$('my_body').classList.remove('hide');
  try{MY.recs=await GR.list()}catch(e){MY.recs=[];$('m1').innerHTML=`<p class="badge b-bad">${esc(e.message)}</p>`;return}
  const syss=[...new Set(MY.recs.map(r=>+r.sys))];
  if(!MY.sys||!syss.includes(MY.sys)){const last=[...MY.recs].sort((a,b)=>termKey(b)-termKey(a))[0];MY.sys=last?+last.sys:5}
- renderTrend();renderRecords();renderAccount();renderGoals();renderCal()}
+ renderTrend();renderRecords();renderAccount();renderGoals();renderCal();renderLog()}
 function avgSeries(L){ // 학기 전체 평균이 있으면 그것, 없으면 해당 시험 과목 등급의 단순 평균
  const by={};L.forEach(r=>{const k=termKey(r);(by[k]=by[k]||{t:r,avg:null,subs:[]});r.kind==='avg'?by[k].avg=+r.grade:by[k].subs.push(+r.grade)});
  return Object.values(by).map(o=>({t:o.t,v:o.avg!=null?o.avg:(o.subs.length?+(o.subs.reduce((a,b)=>a+b,0)/o.subs.length).toFixed(2):null),est:o.avg==null})).filter(x=>x.v!=null).sort((a,b)=>termKey(a.t)-termKey(b.t))}
@@ -1544,6 +1575,10 @@ tHs();
     async goals() { const { data, error } = await sb.from('goals').select('*').order('created_at'); if (error) throw new Error(error.message); return data.map(r => ({ id: r.id, univ: r.univ, unit: r.unit, major: r.major, group: r.grp, adm: r.adm, cut50: +r.cut50, cut70: +r.cut70, year: r.year, source: r.source, sample: r.sample })); },
     async goalAdd(a) { const { error } = await sb.from('goals').insert({ univ: a.univ, unit: a.unit, major: a.major, grp: a.group, adm: a.adm, cut50: a.cut50, cut70: a.cut70, year: a.year, source: a.source || null, sample: !!a.sample }); if (error) throw new Error('저장하지 못했습니다: ' + error.message); },
     async goalDel(id) { const { error } = await sb.from('goals').delete().eq('id', id); if (error) alert(error.message); },
+    async logs() { const { data, error } = await sb.from('activity_logs').select('*'); if (error) throw new Error('활동 기록을 불러오지 못했습니다.'); return data; },
+    async logAdd(a) { const { error } = await sb.from('activity_logs').insert(a); if (error) throw new Error('저장하지 못했습니다.'); },
+    async logSet(id, a) { const { error } = await sb.from('activity_logs').update(a).eq('id', id); if (error) throw new Error('저장하지 못했습니다.'); },
+    async logDel(id) { const { error } = await sb.from('activity_logs').delete().eq('id', id); if (error) throw new Error('삭제하지 못했습니다.'); },
     async cal() { const { data, error } = await sb.from('calendar_events').select('*'); if (error) throw new Error('달력을 불러오지 못했습니다.'); return data.map(r => ({ id: r.id, cid: r.contest_id, title: r.title, start: r.start_date, due: r.due, url: r.url })); },
     async calAdd(a) { const { error } = await sb.from('calendar_events').insert({ contest_id: a.cid, title: a.title, start_date: a.start, due: a.due, url: a.url }); if (error) throw new Error(error.code === '23505' ? '이미 담은 대회입니다.' : '저장하지 못했습니다.'); },
     async calDel(id) { const { error } = await sb.from('calendar_events').delete().eq('id', id); if (error) throw new Error('삭제하지 못했습니다.'); },
@@ -1551,10 +1586,10 @@ tHs();
       const { data: { user } } = await sb.auth.getUser();
       return { mode: 'live', email: user.email, since: user.created_at };
     },
-    async logout() { await sb.auth.signOut(); go('home'); },
+    async logout() { await sb.auth.signOut(); draftWipe(); go('home'); },
     async withdraw() {
       if (!confirm('탈퇴하면 성적 기록과 목표 대학이 모두 즉시 삭제됩니다. 되돌릴 수 없습니다. 계속할까요?')) return;
-      try { await fn('delete-account', {}); await sb.auth.signOut(); alert('탈퇴가 완료되었습니다.'); go('home'); } catch (e) { alert(e.message); }
+      try { await fn('delete-account', {}); await sb.auth.signOut(); draftWipe(); alert('탈퇴가 완료되었습니다.'); go('home'); } catch (e) { alert(e.message); }
     }
   });
   // 로그인: 이메일+비밀번호 / 회원가입·재설정: 메일 코드 확인 후 비밀번호 설정
