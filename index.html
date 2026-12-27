@@ -527,6 +527,13 @@ body.at-home .crumb{color:#6f6a62}
  .hbg:before{filter:blur(3px) saturate(1.05);background-position:62% 40%}
  .hbg i{background:linear-gradient(180deg,rgba(250,250,248,.80),rgba(250,250,248,.60) 55%,rgba(232,246,247,.55)),linear-gradient(180deg,rgba(140,205,214,.16),rgba(140,205,214,.10))}
 }
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:28px}
+.calg em{font-style:normal;font-size:12px;text-align:center;color:var(--sub)}
+.cd{min-height:72px;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:12px}
+.cd.now{border-color:var(--k)}
+.cd span{display:block;margin-top:2px;padding:1px 3px;border-radius:4px;background:rgba(17,17,17,.06);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd span.due{background:var(--bad-soft);color:var(--bad)}
 </style>
 
 </head>
@@ -796,11 +803,12 @@ body.at-home .crumb{color:#6f6a62}
  <div class="pagehead"><h1>마이페이지</h1><p class="lead">저장한 성적의 변화와 내 계정 정보를 한곳에서 확인합니다.</p></div>
  <div id="my_gate"></div>
  <div id="my_body">
-  <div class="subnav" data-g="my"><button data-s="m1" class="on">성적 추이</button><button data-s="m2">성적 기록</button><button data-s="m3">내 정보</button><button data-s="m4">목표 대학</button></div>
+  <div class="subnav" data-g="my"><button data-s="m1" class="on">성적 추이</button><button data-s="m2">성적 기록</button><button data-s="m3">내 정보</button><button data-s="m4">목표 대학</button><button data-s="m5">대회 달력</button></div>
   <div class="sub on" id="m1"></div>
   <div class="sub" id="m2"></div>
   <div class="sub" id="m3"></div>
   <div class="sub" id="m4"></div>
+  <div class="sub" id="m5"></div>
  </div>
 </section>
 
@@ -833,7 +841,7 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 const CUT={9:[4,11,23,40,60,77,89,96,100],5:[10,34,66,90,100]};
 function rankCalc(){
  const sys=$('r_sys').value,r=+$('r_rank').value,t=+$('r_total').value,tie=Math.max(1,+$('r_tie').value||1);
- if(!r||!t||r>t){$('r_out').innerHTML='<p class="badge b-bad">석차와 수강자 수를 올바르게 입력하세요.</p>';return}
+ if(!(r>=1&&t>=1&&r+tie-1<=t)){$('r_out').innerHTML='<p class="badge b-bad">석차와 수강자 수를 올바르게 입력하세요.</p>';return}
  const mid=r+(tie-1)/2,pct=mid/t*100,g=CUT[sys].findIndex(c=>pct<=c)+1;
  $('r_out').innerHTML=`<p>상위 <b>${pct.toFixed(2)}%</b> → <span class="big">${g}등급</span></p>`;
  let prev=0;$('r_table').innerHTML='<tr><th>등급</th><th>누적 비율</th><th>해당 석차 (수강자 '+t+'명)</th></tr>'+CUT[sys].map((c,i)=>{const lo=Math.floor(prev/100*t)+1,hi=Math.floor(c/100*t);prev=c;return `<tr${i+1===g?' style="background:var(--accent-soft);color:var(--accent);font-weight:700"':''}><td>${i+1}</td><td>~${c}%</td><td>${lo}~${hi}등</td></tr>`}).join('');
@@ -846,7 +854,8 @@ function goalCalc(){const cur=+$('t_cur').value,done=+$('t_done').value,rest=+$(
  if(need<1-1e-9)o.innerHTML=`<p class="badge b-bad">남은 ${rest}단위를 모두 1등급 받아도 최종 평균은 ${best.toFixed(2)}등급으로, 목표 ${goal}등급에 닿지 못합니다.</p>`;
  else if(need>=mx)o.innerHTML=`<p class="badge b-ok">남은 과목이 모두 ${mx}등급이어도 목표 ${goal}등급을 지킬 수 있습니다.</p>`;
  else o.innerHTML=`<p>남은 ${rest}단위에서 평균 <span class="big">${need.toFixed(2)}등급</span> 이상이 필요합니다.</p><p class="muted">남은 과목을 전부 1등급 받으면 최종 평균은 ${best.toFixed(2)}등급입니다.</p>`}
-function avgCalc(){let su=0,sg=0;[...$('g_rows').children].forEach(tr=>{const i=tr.querySelectorAll('input'),u=+i[1].value,g=+i[2].value;if(u&&g){su+=u;sg+=u*g}});
+const gBad=()=>[...$('g_rows').children].some(tr=>{const i=tr.querySelectorAll('input'),u=+i[1].value,g=+i[2].value;return u<0||g&&(g<1||g>9)});
+function avgCalc(){if(gBad()){$('g_out').innerHTML='<p class="badge b-bad">등급은 1~9, 단위수는 양수로 입력하세요.</p>';return}let su=0,sg=0;[...$('g_rows').children].forEach(tr=>{const i=tr.querySelectorAll('input'),u=+i[1].value,g=+i[2].value;if(u&&g){su+=u;sg+=u*g}});
  $('g_out').innerHTML=su?`<p>총 ${su}단위 · 평균 <span class="big">${(sg/su).toFixed(2)}등급</span></p>`:'<p class="badge b-bad">단위수와 등급을 입력하세요.</p>'}
 
 /* ---------- 바이트 계산기 ---------- */
@@ -989,22 +998,29 @@ async function skDict(){const q0=$('sk_dq').value.trim().replace(/[^가-힣 ]/g,
  catch(e){o.innerHTML=kE(e.message)}}
 
 /* ---------- 대회·제도 ---------- */
-const today=new Date();const dPlus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const today=new Date();const dPlus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
 const C_SEED=[];
-/* 캘린더(.ics): 마감 3일 전·1일 전 알림 */
-function icsText(x){const p=n=>String(n).padStart(2,'0'),d0=new Date(x.due+'T00:00:00'),d1=new Date(d0);d1.setDate(d1.getDate()+1);
- const f=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),e=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
- const al=(d,t)=>['BEGIN:VALARM','TRIGGER:-P'+d+'D','ACTION:DISPLAY','DESCRIPTION:'+e(t),'END:VALARM'];
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//입시나침반//KO','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+f(d0)+'-'+Math.abs([...x.t].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))+'@ipsi-compass',
-  'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),'DTSTART;VALUE=DATE:'+f(d0),'DTEND;VALUE=DATE:'+f(d1),'SUMMARY:'+e('[마감] '+x.t),
-  'DESCRIPTION:'+e((x.url?'원문: '+x.url+'\n':'')+'일정은 반드시 주최 측 공지를 확인하세요.'),...(x.url?['URL:'+x.url]:[]),...al(3,'마감 3일 전: '+x.t),...al(1,'마감 1일 전: '+x.t),'END:VEVENT','END:VCALENDAR'].join('\r\n')}
-function icsDl(i){const x=(window._cl||[])[i];if(!x)return;
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsText(x)],{type:'text/calendar;charset=utf-8'}));a.download=(x.t.replace(/[^\w가-힣 .-]/g,'').trim().slice(0,40)||'deadline')+'_마감.ics';a.click()}
-function ddS(x){if(!x.start)return null;const n=Math.ceil((new Date(x.start)-new Date(today.toISOString().slice(0,10)))/864e5);return n>0?'시작 D-'+n:null}
+/* 대회 달력 */
+async function calAdd(i){const x=(window._cl||[])[i];if(!x)return;
+ if(await GR.needLogin()){alert('로그인 후 달력에 담을 수 있습니다.');go('my');return}
+ try{const k=String(x.id||x.url);if((await GR.cal()).some(e=>e.cid===k))return alert('이미 담은 대회입니다.');
+  await GR.calAdd({cid:k,title:x.t,start:x.start||null,due:x.due,url:x.url||null});alert('마이페이지 "대회 달력"에 담았습니다.')}catch(e){alert(e.message)}}
+let CAL=[],calM=new Date(new Date().getFullYear(),new Date().getMonth());
+async function renderCal(){try{CAL=(await GR.cal()).sort((a,b)=>a.due.localeCompare(b.due));drawCal()}catch(e){$('m5').innerHTML=`<p class="badge b-bad">${esc(e.message)}</p>`}}
+function calMove(n){calM=new Date(calM.getFullYear(),calM.getMonth()+n);drawCal()}
+async function calDel(i){if(!confirm('달력에서 뺄까요?'))return;try{await GR.calDel(CAL[i].id);renderCal()}catch(e){alert(e.message)}}
+function drawCal(){const y=calM.getFullYear(),m=calM.getMonth(),now=new Date().toLocaleDateString('sv'),cell=[];
+ for(let i=new Date(y,m,1).getDay();i--;)cell.push('<div></div>');
+ for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){const k=new Date(y,m,d).toLocaleDateString('sv');
+  cell.push(`<div class="cd${k===now?' now':''}"><b>${d}</b>${CAL.map(e=>e.due===k?`<span class="due" title="${esc(e.title)}">마감 ${esc(e.title)}</span>`:e.start===k?`<span title="${esc(e.title)}">시작 ${esc(e.title)}</span>`:'').join('')}</div>`)}
+ $('m5').innerHTML=`<div class="calh"><button class="btn ghost sm" onclick="calMove(-1)">이전</button><b>${y}년 ${m+1}월</b><button class="btn ghost sm" onclick="calMove(1)">다음</button></div>
+ <div class="calg">${[...'일월화수목금토'].map(w=>`<em>${w}</em>`).join('')}${cell.join('')}</div>
+ <h3>담은 대회 ${CAL.length}건</h3>${CAL.map((e,i)=>`<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><b>${kH(e.url)?`<a href="${esc(kH(e.url))}" target="_blank" rel="noopener">${esc(e.title)}</a>`:esc(e.title)}</b><p class="muted" style="margin:4px 0 0">${cPer(e)} · ${dday(e.due)}</p></div><div style="text-align:right"><button class="btn ghost sm" onclick="calDel(${i})">빼기</button></div></div></div>`).join('')||'<p class="muted">"대회·제도" 목록의 "달력에 추가"로 담아 보세요.</p>'}`}
+function ddS(x){if(!x.start)return null;const n=Math.ceil((new Date(x.start)-new Date(today.toLocaleDateString('sv')))/864e5);return n>0?'시작 D-'+n:null}
 const cPer=x=>'접수 '+(x.start?x.start.replaceAll('-','.')+' ~ ':'~ ')+String(x.due).replaceAll('-','.');
 const cBig=(x,dd,c0)=>{const s=ddS(x);return s?`<span class="big" style="font-size:22px;color:var(--accent)">${s}</span><div class="muted" style="font-size:12px;margin-top:-2px">접수 예정</div>`:`<span class="big" style="font-size:22px;color:${dd==='마감'?'#9a9a9a':/^D-[0-7]$|D-DAY/.test(dd)?'var(--bad)':c0}">${dd}</span><br>`};
 const cStErr=()=>{const a=$('n_start').value,b=$('n_due').value;return a&&b&&a>b};
-function dday(d){const n=Math.ceil((new Date(d)-new Date(today.toISOString().slice(0,10)))/864e5);return n<0?'마감':n===0?'D-DAY':'D-'+n}
+function dday(d){const n=Math.ceil((new Date(d)-new Date(today.toLocaleDateString('sv')))/864e5);return n<0?'마감':n===0?'D-DAY':'D-'+n}
 function renderC(){
  let L=C_SEED.concat(LS.get('cApproved',[])).map((x,i)=>({...x,i}));
  const ft=$('f_type').value,ff=$('f_field').value,fg=$('f_tg').value;
@@ -1013,8 +1029,8 @@ function renderC(){
  window._cl=L;$('c_list').innerHTML=L.length?L.map((x,ix)=>{const dd=dday(x.due);return `<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><h3 style="margin:0">${esc(x.t)} ${x.paid?'<span class="badge b-bad">유료·광고</span>':''}</h3>
  <p class="muted" style="margin:4px 0">${x.type} · ${x.field} · ${x.tg} · 주최 ${esc(x.host)} · ${cPer(x)} · 출처: ${x.src}</p>
  <span class="badge b-info">생기부: ${esc(x.record)}</span></div>
- <div style="text-align:right">${cBig(x,dd,'var(--ac)')}<button class="btn ghost sm" onclick="icsDl(${ix})">캘린더 추가</button> <button class="btn ghost sm" onclick="alert('신고가 접수되었습니다. 운영자가 확인합니다.')">신고</button></div></div></div>`}).join(''):'<div class="card muted">조건에 맞는 항목이 없습니다.</div>'}
-['f_type','f_field','f_tg','f_sort','f_open'].forEach(id=>$(id).onchange=renderC);
+ <div style="text-align:right">${cBig(x,dd,'var(--ac)')}<button class="btn ghost sm" onclick="calAdd(${ix})">달력에 추가</button> <button class="btn ghost sm" onclick="alert('신고가 접수되었습니다. 운영자가 확인합니다.')">신고</button></div></div></div>`}).join(''):'<div class="card muted">조건에 맞는 항목이 없습니다.</div>'}
+['f_type','f_field','f_tg','f_sort','f_open'].forEach(id=>$(id).onchange=()=>renderC());
 function submitContest(){
  const t=$('n_title').value.trim(),u=$('n_url').value.trim(),d=$('n_due').value;
  if(!t||!/^https?:\/\/.+\..+/.test(u)||!d){$('n_out').innerHTML='<p class="badge b-bad">이름, 올바른 원문 링크, 마감일은 필수입니다.</p>';return}
@@ -1034,6 +1050,7 @@ privacy:`<h2>개인정보처리방침</h2><p class="muted">시행일: ${OP.d?esc
 <tr><td>회원 가입·로그인</td><td>이메일 주소, 비밀번호(암호화 저장)</td><td>본인 확인, 성적 기록 저장</td><td>회원 탈퇴 시까지</td></tr>
 <tr><td>성적 기록</td><td>시험 구분(학년·학기·중간/기말), 과목, 등급, 상위 비율, 단위수</td><td>마이페이지 성적 추이 제공 (본인만 열람, 통계·추천에 사용하지 않음)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
 <tr><td>목표 대학</td><td>담아 둔 대학·모집단위와 입결 수치</td><td>마이페이지에서 내 위치 표시 (본인만 열람)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
+<tr><td>대회 달력</td><td>담아 둔 대회 이름, 일정, 링크</td><td>마이페이지 달력 표시 (본인만 열람)</td><td>본인 삭제 또는 탈퇴 시 즉시</td></tr>
 <tr><td>대회·제도 제보</td><td>제보한 이름, 링크, 분야, 마감일</td><td>운영자 검토 후 게시</td><td>검토 완료 후 게시물로 유지, 신고·삭제 요청 시 삭제</td></tr></table>
 <p class="muted">비회원으로 이용할 때 입력한 계산 값은 서버로 전송되지 않으며, 저장 기능을 쓰지 않으면 이 브라우저를 벗어나지 않습니다. 바이트 계산기에 붙여 넣은 문장도 서버로 전송하지 않습니다.</p>
 <h3>2. 이용자의 권리</h3><p>이용자는 언제든지 자신의 성적 기록을 열람·내보내기·삭제할 수 있고, 마이페이지에서 회원 탈퇴를 하면 성적 기록과 목표 대학이 즉시 삭제됩니다.</p>
@@ -1044,7 +1061,7 @@ privacy:`<h2>개인정보처리방침</h2><p class="muted">시행일: ${OP.d?esc
 terms:`<h2>이용약관</h2><p>1. 계산기와 안내는 참고용이며, 실제 성적과 입시 결과는 학교와 대학의 공식 기준을 따릅니다.<br>2. 입결 정보는 공개 자료를 정리한 것으로 올해 모집 인원과 전형 방법에 따라 달라질 수 있습니다.<br>3. 허위 정보, 광고성 정보, 타인의 권리를 침해하는 제보는 삭제되고 이용이 제한될 수 있습니다.<br>4. 대회·제도 정보는 원문 링크를 기준으로 하며, 일정은 반드시 주최 측 공지를 확인하세요.<br>5. 이용자는 언제든지 탈퇴할 수 있으며, 탈퇴 시 저장한 성적 기록은 삭제됩니다.</p>`,
 about:`<h2>사이트 소개</h2><p>입시나침반은 고등학생이 내신 평균 등급을 계산하고, 생기부 바이트를 확인하고, 진로·진학 정보와 대회·제도를 찾을 수 있도록 돕는 무료 사이트입니다.</p>`};
 function showPolicy(k){$('policyBody').innerHTML=POL[k];go('policy')}
-function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(제보, 성적 기록)를 모두 지울까요?')){['pool','mine','registry','banned','cPending','cApproved','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
+function resetDemo(){if(confirm('이 브라우저에 저장된 데모 데이터(제보, 성적 기록)를 모두 지울까요?')){['pool','mine','registry','banned','cPending','cApproved','cal','session','grades','lastTerm'].forEach(k=>localStorage.removeItem(k));location.reload()}}
 
 /* ---------- 입결 데이터 ---------- */
 let ADM=[];
@@ -1074,7 +1091,10 @@ window.GR={
  async del(id){LS.set('grades',LS.get('grades',[]).filter(r=>r.id!==id))},
  async clear(){localStorage.removeItem('grades')},
  async account(){return{mode:'demo',email:null,since:null}},
- async needLogin(){return false}
+ async needLogin(){return false},
+ async cal(){return LS.get('cal',[])},
+ async calAdd(a){LS.set('cal',[...LS.get('cal',[]),{...a,id:'c'+Date.now()}])},
+ async calDel(id){LS.set('cal',LS.get('cal',[]).filter(e=>e.id!==id))}
 };
 function termPicker(pre,exam='mid'){const yy=[1,2,3].map(y=>`<option value="${y}">${y}학년</option>`).join(''),ss=[1,2].map(x=>`<option value="${x}">${x}학기</option>`).join('');
  return `<div><label>학년</label><select id="${pre}_y">${yy}</select></div><div><label>학기</label><select id="${pre}_s">${ss}</select></div>
@@ -1087,7 +1107,7 @@ function restoreTerm(pre){const t=LS.get('lastTerm',null);if(!t)return;$(pre+'_y
 const _rankCalc=rankCalc;
 rankCalc=function(){_rankCalc();
  const sys=+$('r_sys').value,r=+$('r_rank').value,t=+$('r_total').value,tie=Math.max(1,+$('r_tie').value||1);
- if(!r||!t||r>t){$('r_save').innerHTML='';return}
+ if(!(r>=1&&t>=1&&r+tie-1<=t)){$('r_save').innerHTML='';return}
  const pct=(r+(tie-1)/2)/t*100,g=CUT[sys].findIndex(c=>pct<=c)+1;
  window._lastRank={sys,grade:g,pct:+pct.toFixed(2)};
  $('r_save').innerHTML=`<div class="savebox"><h3>이 결과를 기록으로 저장</h3><p class="muted" style="margin:0">저장하면 마이페이지에서 학기별 변화를 볼 수 있습니다. 기록은 본인만 볼 수 있습니다.</p>
@@ -1103,7 +1123,7 @@ async function saveRank(){const subj=$('rs_subj').value.trim();if(!subj){$('rs_m
 const _avgCalc=avgCalc;
 avgCalc=function(){_avgCalc();
  const rows=[...$('g_rows').children].map(tr=>{const i=tr.querySelectorAll('input');return{subj:i[0].value.trim(),units:+i[1].value,grade:+i[2].value}}).filter(x=>x.units&&x.grade);
- if(!rows.length){$('g_save').innerHTML='';return}
+ if(gBad()||!rows.length){$('g_save').innerHTML='';return}
  const su=rows.reduce((a,b)=>a+b.units,0),avg=+(rows.reduce((a,b)=>a+b.units*b.grade,0)/su).toFixed(2);
  const maxG=Math.max(...rows.map(r=>r.grade));
  window._lastAvg={rows,avg,su};
@@ -1141,7 +1161,7 @@ addEventListener('resize',hbg);addEventListener('load',hbg);if(window.ResizeObse
 (()=>{const n=new Date(),m=n.getMonth()+1,d=n.getDate(),v=(10+(m*37+d*101+m*d*7)%30)/10;
  $('hv').textContent=v.toFixed(1);$('hcap').textContent=`EXAMPLE · ${m}.${d} · 5과목 · 단위수 반영 평균`;
  [...$('hsc').children].forEach((e,i)=>e.classList.toggle('on',i+1===Math.round(v)))})();
-const route=()=>{const t=location.hash.slice(1);if(t&&t!=='policy'&&CR[t]&&!$(t).classList.contains('on'))go(t)};
+const route=()=>{const t=location.hash.slice(1)||'home';if(t!=='policy'&&CR[t]&&!$(t).classList.contains('on'))go(t)};
 window.addEventListener('hashchange',route);window.addEventListener('load',route);
 
 /* ---------- 헤더 검색 ---------- */
@@ -1168,7 +1188,7 @@ async function renderMyPage(){
  try{MY.recs=await GR.list()}catch(e){MY.recs=[];$('m1').innerHTML=`<p class="badge b-bad">${esc(e.message)}</p>`;return}
  const syss=[...new Set(MY.recs.map(r=>+r.sys))];
  if(!MY.sys||!syss.includes(MY.sys)){const last=[...MY.recs].sort((a,b)=>termKey(b)-termKey(a))[0];MY.sys=last?+last.sys:5}
- renderTrend();renderRecords();renderAccount();renderGoals()}
+ renderTrend();renderRecords();renderAccount();renderGoals();renderCal()}
 function avgSeries(L){ // 학기 전체 평균이 있으면 그것, 없으면 해당 시험 과목 등급의 단순 평균
  const by={};L.forEach(r=>{const k=termKey(r);(by[k]=by[k]||{t:r,avg:null,subs:[]});r.kind==='avg'?by[k].avg=+r.grade:by[k].subs.push(+r.grade)});
  return Object.values(by).map(o=>({t:o.t,v:o.avg!=null?o.avg:(o.subs.length?+(o.subs.reduce((a,b)=>a+b,0)/o.subs.length).toFixed(2):null),est:o.avg==null})).filter(x=>x.v!=null).sort((a,b)=>termKey(a.t)-termKey(b.t))}
@@ -1245,7 +1265,7 @@ kH=u=>!u?'':/^https?:\/\//i.test(u)?u:/^[\w.-]+\.[a-z]{2,}/i.test(u)?'http://'+u
 kQ=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null)).toString(),
 kL='<p class="muted">불러오는 중…</p>',
 kE=m=>`<p class="badge b-bad">${esc(m)}</p>`,
-kD=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)},
+kD=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')},
 kB=()=>LS.get('uCmp',[]),
 kS=s=>({n:kT(s.schoolName),c:kT(s.campusName),r:kT(s.region),a:kT(s.adres),e:kT(s.estType)||'-',t:kT(s.schoolType)||kT(s.schoolGubun),l:kT(s.link)}),
 kLk=(u,t)=>kH(u)?`<a href="${esc(kH(u))}" target="_blank" rel="noopener">${t}</a>`:t;
@@ -1409,7 +1429,7 @@ async function tSb(){const o=$('k_to'),a=kZ.Q.map((x,i)=>{const r=document.query
  o.innerHTML=kL;
  try{const d=await kJ(CT+'report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qestrnSeq:String(kZ.t.q),trgetSe:kZ.t.t,gender:$('k_tg').value,school:$('k_tc').value.trim(),grade:$('k_ty').value,startDtm:kZ.s,answers:a.join(' ')})});
   if(d.SUCC_YN!=='Y')throw Error(d.ERROR_REASON||'결과 오류');const u=d.RESULT&&d.RESULT.url;
-  LS.set('kTest',[{n:kZ.t.n,u,d:new Date().toISOString().slice(0,10)},...LS.get('kTest',[])].slice(0,10));
+  LS.set('kTest',[{n:kZ.t.n,u,d:new Date().toLocaleDateString('sv')},...LS.get('kTest',[])].slice(0,10));
   o.innerHTML=`<div class="notice" style="margin-top:16px">검사 완료. ${kLk(u,'결과 보고서 열기')}</div>`;tHs()}
  catch(e){o.innerHTML=kE(e.message)}}
 function tHs(){const L=LS.get('kTest',[]);$('k_th').innerHTML=L.length?`<h3>최근 검사</h3><ul>${L.map(x=>`<li>${esc(x.d)} · ${esc(x.n)} · ${kLk(x.u,'보고서')}</li>`).join('')}</ul>`:''}
@@ -1468,13 +1488,14 @@ tHs();
     document.querySelectorAll('.admin-only').forEach(e => e.classList.toggle('hide', !a));
     return user;
   }
-  sb.auth.onAuthStateChange(() => refreshUser());
+  sb.auth.onAuthStateChange(() => setTimeout(refreshUser));
   refreshUser();
 
   /* ---------- 대회·제도 ---------- */
   let contests = [];
   async function loadContests() {
-    const { data } = await sb.from('contests').select('*').eq('status', 'approved').order('due', { ascending: true }).limit(500);
+    const { data, error } = await sb.from('contests').select('*').eq('status', 'approved').order('due', { ascending: true }).limit(500);
+    if (error) { $('c_list').innerHTML = '<div class="card muted">목록을 불러오지 못했습니다. 새로고침하세요.</div>'; return; }
     contests = (data || []).map((x, i) => ({ t: x.title, type: x.type, field: x.field, tg: x.target, start: x.start || null, due: x.due, host: x.host || '-', record: x.record_note || '확인 필요', paid: x.paid, src: x.source !== 'user' ? '운영자 등록' : '사용자 제보', url: x.url, id: x.id, i: Date.parse(x.created_at) }));
     renderC();
   }
@@ -1486,7 +1507,7 @@ tHs();
     window._cl = L; $('c_list').innerHTML = L.length ? L.map((x, ix) => { const dd = dday(x.due); return `<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><h3 style="margin:0"><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:none">${esc(x.t)}</a> ${x.paid ? '<span class="badge b-bad">유료·광고</span>' : ''}</h3>
       <p class="muted" style="margin:4px 0">${esc(x.type)} · ${esc(x.field)} · ${esc(x.tg)} · 주최 ${esc(x.host)} · ${cPer(x)} · 출처: ${x.src} · <a href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="color:var(--ac)">원문 보기</a></p>
       <span class="badge b-info">생기부: ${esc(x.record)}</span></div>
-      <div style="text-align:right">${cBig(x, dd, '#111')}<button class="btn ghost sm" onclick="icsDl(${ix})">캘린더 추가</button> <button class="btn ghost sm" onclick="reportContest('${x.id}')">신고</button></div></div></div>`; }).join('') : '<div class="card muted">조건에 맞는 항목이 없습니다.</div>';
+      <div style="text-align:right">${cBig(x, dd, '#111')}<button class="btn ghost sm" onclick="calAdd(${ix})">달력에 추가</button> <button class="btn ghost sm" onclick="reportContest('${x.id}')">신고</button></div></div></div>`; }).join('') : '<div class="card muted">조건에 맞는 항목이 없습니다.</div>';
   };
   window.reportContest = async function (id) {
     const reason = prompt('신고 사유를 적어 주세요. (마감됨, 정보 오류, 광고 등)'); if (!reason) return;
@@ -1506,7 +1527,7 @@ tHs();
   Object.assign(window.GR, {
     live: true,
     async needLogin() { const { data: { user } } = await sb.auth.getUser(); return !user; },
-    loginHTML: () => { lgMode = 1; lgSent = false; return `<div class="gate"><h2>로그인</h2>
+    loginHTML: () => { lgMode = 1; lgSent = lgOk = false; return `<div class="gate"><h2>로그인</h2>
       <div class="subnav" style="margin-bottom:18px"><button id="lg_t1" class="on" onclick="lgTab(1)">로그인</button><button id="lg_t2" onclick="lgTab(2)">회원가입</button><button id="lg_t3" onclick="lgTab(3)">비밀번호 재설정</button></div>
       <label>이메일</label><input id="lg_em" type="email" autocomplete="email">
       <div id="lg_pw1"><label>비밀번호</label><input id="lg_pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')lgGo()"></div>
@@ -1519,10 +1540,13 @@ tHs();
     async list() { const { data, error } = await sb.from('grades').select('*').order('created_at'); if (error) throw new Error(error.message); return data.map(r => ({ ...r, grade: +r.grade, pct: r.pct == null ? null : +r.pct })); },
     async add(recs) { const { error } = await sb.from('grades').insert(recs.map(r => ({ kind: r.kind, y: r.y, s: r.s, e: r.e, subj: String(r.subj).slice(0, 30), grade: r.grade, sys: r.sys, pct: r.pct, units: r.units }))); if (error) throw new Error('저장하지 못했습니다: ' + error.message); },
     async del(id) { const { error } = await sb.from('grades').delete().eq('id', id); if (error) alert(error.message); },
-    async clear() { const { data: { user } } = await sb.auth.getUser(); if (user) await sb.from('grades').delete().eq('user_id', user.id); },
+    async clear() { const { data: { user } } = await sb.auth.getUser(); if (!user) return; const { error } = await sb.from('grades').delete().eq('user_id', user.id); if (error) alert(error.message); },
     async goals() { const { data, error } = await sb.from('goals').select('*').order('created_at'); if (error) throw new Error(error.message); return data.map(r => ({ id: r.id, univ: r.univ, unit: r.unit, major: r.major, group: r.grp, adm: r.adm, cut50: +r.cut50, cut70: +r.cut70, year: r.year, source: r.source, sample: r.sample })); },
     async goalAdd(a) { const { error } = await sb.from('goals').insert({ univ: a.univ, unit: a.unit, major: a.major, grp: a.group, adm: a.adm, cut50: a.cut50, cut70: a.cut70, year: a.year, source: a.source || null, sample: !!a.sample }); if (error) throw new Error('저장하지 못했습니다: ' + error.message); },
     async goalDel(id) { const { error } = await sb.from('goals').delete().eq('id', id); if (error) alert(error.message); },
+    async cal() { const { data, error } = await sb.from('calendar_events').select('*'); if (error) throw new Error('달력을 불러오지 못했습니다.'); return data.map(r => ({ id: r.id, cid: r.contest_id, title: r.title, start: r.start_date, due: r.due, url: r.url })); },
+    async calAdd(a) { const { error } = await sb.from('calendar_events').insert({ contest_id: a.cid, title: a.title, start_date: a.start, due: a.due, url: a.url }); if (error) throw new Error(error.code === '23505' ? '이미 담은 대회입니다.' : '저장하지 못했습니다.'); },
+    async calDel(id) { const { error } = await sb.from('calendar_events').delete().eq('id', id); if (error) throw new Error('삭제하지 못했습니다.'); },
     async account() {
       const { data: { user } } = await sb.auth.getUser();
       return { mode: 'live', email: user.email, since: user.created_at };
@@ -1534,10 +1558,10 @@ tHs();
     }
   });
   // 로그인: 이메일+비밀번호 / 회원가입·재설정: 메일 코드 확인 후 비밀번호 설정
-  let lgMode = 1, lgSent = false;
+  let lgMode = 1, lgSent = false, lgOk = false;
   const lgM = (t, e) => { const m = $('lg_msg'); m.textContent = t; m.style.color = e ? 'var(--bad)' : ''; m.style.fontWeight = e ? '700' : ''; };
   window.lgTab = function (m) {
-    lgMode = m; lgSent = false;
+    lgMode = m; lgSent = lgOk = false;
     [1, 2, 3].forEach(i => $('lg_t' + i).classList.toggle('on', i === m));
     $('lg_pw1').classList.toggle('hide', m !== 1); $('lg_ag').classList.toggle('hide', m !== 2); $('lg_cr').classList.add('hide');
     $('lg_btn').textContent = m === 1 ? '로그인' : '인증 코드 받기'; lgM('');
@@ -1566,11 +1590,14 @@ tHs();
     const np = $('lg_np').value;
     if (np.length < 8) return lgM('비밀번호는 8자 이상으로 정하세요.');
     if (np !== $('lg_np2').value) return lgM('비밀번호 확인이 일치하지 않습니다.');
-    const { error } = await sb.auth.verifyOtp({ email: em, token: $('lg_code').value.trim(), type: 'email' });
-    if (error) return lgM('코드가 맞지 않거나 만료되었습니다.');
+    if (!lgOk) {
+      const { error } = await sb.auth.verifyOtp({ email: em, token: $('lg_code').value.trim(), type: 'email' });
+      if (error) return lgM('코드가 맞지 않거나 만료되었습니다.');
+      lgOk = true;
+    }
     const r = await sb.auth.updateUser({ password: np });
     if (r.error) return lgM('비밀번호를 저장하지 못했습니다: ' + r.error.message);
-    lgSent = false; alert(lgMode === 2 ? '가입이 완료되었습니다. 다음부터는 이메일과 비밀번호로 로그인하세요.' : '비밀번호를 변경했습니다.');
+    lgSent = lgOk = false; alert(lgMode === 2 ? '가입이 완료되었습니다. 다음부터는 이메일과 비밀번호로 로그인하세요.' : '비밀번호를 변경했습니다.');
     renderMyPage();
   };
 
